@@ -1,0 +1,156 @@
+{
+    "name": "openXcom X-files",
+    "events": [
+        {
+            "id": "reveal_soldier",
+            "event_id": "soldier_transformation",
+            "name": "Воскрешение бойца",
+            "description": "Только на глобальной карте\nИщет по имени",
+            "price": 249.0,
+            "transformation_rule": "STR_REVIVAL_BY_DONATION",
+            "before_format": [
+                {
+                    "preprocessor": "extract_name"
+                }
+            ],
+            "parameters": {
+                "username": {
+                    "label": "Имя бойца",
+                    "type": "select",
+                    "options": "xcom.soldiers[].name",
+                    "default": "",
+                    "owner_mode": "same"
+                }
+            }
+        },
+        {
+            "id": "hiring_soldier",
+            "name": "Найм солдата",
+            "description": "Только на глобальной карте",
+            "price": 250.0,
+            "stats_bonus": 0.2,
+            "transfer_time": 1,
+            "soldier_rule": "STR_SOLDIER",
+            "before_format": [
+                {
+                    "preprocessor": "extract_name"
+                }
+            ],
+            "parameters": {
+                "username": {
+                    "label": "Имя бойца",
+                    "type": "text",
+                    "default": "",
+                    "owner_mode": "init"
+                }
+            }
+        },
+        {
+            "id": "ask_info",
+            "name": "Запрос информации у игры",
+            "description": "Вызывает обновление контекста, например, имена бойцов",
+            "price": 1.0
+        },
+        {
+            "id": "geoscape_event",
+            "name": "Зомби (-150 очков)",
+            "description": "Пример вызова стандартного события",
+            "event_name": "STR_ZOMBIES_ITS_THE_ZOMBIES",
+            "price": 150.0
+        },
+        {
+            "id": "custom_event_try",
+            "name": "Свое событие тестовое (два чемодана денег)",
+            "description": "Пример вызова события из правила custom_event_try.rul",
+            "price": 151.0
+        },
+        {
+            "id": "force_bug_hunt",
+            "name": "Найти всех врагов (режим поиск последнего врага)",
+            "description": "Принудительно включить режим поиск последнего врага, игнорируя количество врагов и номер хода\nПри вызове на глобальной карте включится в первом же бою",
+            "price": 157.0
+        },
+        {
+            "id": "reinforcement_civilian_bluster_girl",
+            "name": "Девушка с бластеркой (гражданский)",
+            "price": 266.0
+        },
+        {
+            "id": "reinforcement_civilian_swat",
+            "name": "Отряд полицейских (гражданский)",
+            "price": 501.0
+        },
+        {
+            "id": "reinforcement_xcom_council_salv_x3",
+            "name": "Спасатели Совета x3 (xcom)",
+            "price": 999.0
+        },
+        {
+            "id": "reinforcement_alien_big_joe_easy",
+            "name": "Большой Джо Лайт (противник)",
+            "price": 1237.0
+        },
+        {
+            "id": "reinforcement_alien_big_joe",
+            "name": "Большой Джо (противник)",
+            "price": 1237.0
+        },
+        {
+            "id": "reinforcement_alien_big_joe_hard",
+            "name": "Большой Джо Хард (противник)",
+            "price": 1237.0
+        },
+        {
+            "id": "reinforcement_alien_standart",
+            "name": "Небольшой отряд с плазмой (противник)",
+            "price": 1333.0
+        },
+        {
+            "id": "reinforcement_xcom_muton",
+            "name": "Чужой среди своих (мутон xcom)",
+            "price": 1500.0
+        },
+        {
+            "id": "reinforcement_xcom_bluster_guy",
+            "name": "Чувак с бластеркой (xcom)",
+            "price": 1666.0
+        },
+        {
+            "id": "reinforcement_xcom_turrets",
+            "name": "Роботанкетки (xcom)",
+            "price": 1997.0
+        },
+        {
+            "id": "reinforcement_alien_battleship",
+            "name": "Летающий ОЙ! (десант мутонов, противник)",
+            "price": 5000.0
+        }
+    ],
+    "autostart_values": [
+        "reveal_soldier",
+        "hiring_soldier",
+        "force_bug_hunt",
+        "reinforcement_civilian_bluster_girl",
+        "reinforcement_civilian_swat",
+        "reinforcement_xcom_council_salv_x3",
+        "reinforcement_alien_big_joe_easy",
+        "reinforcement_alien_standart",
+        "reinforcement_xcom_muton",
+        "reinforcement_xcom_bluster_guy",
+        "reinforcement_xcom_turrets",
+        "reinforcement_alien_battleship"
+    ],
+    "pipe_path": "\\\\.\\pipe\\game-event-pipe",
+    "pipe_path_receive": "\\\\.\\pipe\\game-event-pipe-response",
+    "buffer_size": 65536,
+    "max_retries": 5,
+    "format": "yaml",
+    "format_receive": "yaml",
+    "upstream_map": {
+        "default": {
+            "title": "{{ title }}",
+            "body": "{{ render_template('xfiles\\default.j2', data) }}"
+        }
+    },
+    "profile_format": "json"
+}

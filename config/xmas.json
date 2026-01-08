@@ -1,0 +1,24 @@
+{
+  "name": "Новогодний",
+  "events": [
+    {
+      "id": "snow_storm",
+      "name": "Вызвать метель",
+      "price": 25
+    },
+    {
+      "id": "reindeer_army",
+      "name": "Призвать оленей-десантников",
+      "price": 50
+    },
+    {
+      "id": "gift_bomb",
+      "name": "Сбросить подарки с неба",
+      "price": 75
+    }
+  ],
+  "pipe_path": "\\\\.\\pipe\\game-event-pipe",
+  "buffer_size": 65536,
+  "max_retries": 5,
+  "format": "json"
+}

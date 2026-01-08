@@ -1,0 +1,37 @@
+{
+    "selected_profile": "xfiles",
+    "donation_sources": [
+        {
+            "type": "donatepay",
+            "enabled": false,
+            "access_token": "",
+            "api_url": "https://donatepay.ru/api/v1/notifications",
+            "last_transaction_id": ""
+        },
+        {
+            "type": "donatepay-centrifuge",
+            "enabled": false,
+            "access_token": ""
+        }
+    ],
+    "donation_check_delay": 30,
+    "theme": "Sun Valley Dark",
+    "context_sources": [
+        {
+            "type": "VoskRecognizer",
+            "title": "Модуль распознавания голоса",
+            "enabled": false
+        },
+        {
+            "type": "YoutubeChat",
+            "title": "Модуль загрузки сообщений из YouTube чата",
+            "enabled": false,
+            "httpx_options": {
+                "proxy": "socks5://127.0.0.1:1080",
+                "http2": true
+            }
+        }
+    ],
+    "llm_api_base": "http://localhost:8080/v1",
+    "llm_api_key": ""
+}
