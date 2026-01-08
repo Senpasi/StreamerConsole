@@ -29,6 +29,7 @@ MANIFEST
 # gigaide
 .idea
 .gigaide
+game-event-generated.iml
 
 #vosk models
 /context_sources/vosk_models/
