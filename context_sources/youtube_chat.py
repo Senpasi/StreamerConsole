@@ -11,7 +11,7 @@ class YoutubeChat(BaseContextSource):
         if options is None:
             options = {}
         self.video_id = options.get('video_id')
-        self.httpx_options = options.get('httpx_options')
+        self.httpx_options = options.get('httpx')
         self.logger = logger
         self.chat = None
         self.thread = None

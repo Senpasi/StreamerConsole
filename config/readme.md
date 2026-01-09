@@ -175,12 +175,12 @@
   "type": "YoutubeChat",
   "enabled": true,
   "video_id": "xXxXxXxXxXx",
-  "httpx_options": {}
+  "httpx": {}
 }
 ```
 
 - `video_id` — ID видео (опционально, можно указать при работе, видео URL: https://www.youtube.com/watch?v=xXxXxXxXxXx -> xXxXxXxXxXx)
-- `httpx_options` — дополнительные параметры для httpx.Client (документация: https://www.python-httpx.org/api/#client)
+- `httpx` — дополнительные параметры для httpx.Client (документация: https://www.python-httpx.org/api/#client)
 
 > 🔗 `video_id` можно получить из URL трансляции: `https://www.youtube.com/watch?v=xXxXxXxXxXx`
 
