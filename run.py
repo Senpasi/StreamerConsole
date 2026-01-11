@@ -238,7 +238,7 @@ class EventApp(tk.Tk):
         self.receiver.start()
         # Сохраняем выбранный профиль в конфиг
         self.config_data['selected_profile'] = self.current_profile_key
-        config_path = "config/config.json"
+        config_path = os.path.join(CONFIG_DIR, "config.json")
         try:
             save_config(config_path, self.config_data)
             backup_config(config_path)
