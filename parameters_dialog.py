@@ -153,7 +153,8 @@ class ParametersDialog:
                 else:
                     values = []
                 var = tk.StringVar(value=str(value) if str(value) in values else (values[0] if values else ""))
-                entry = ttk.Combobox(frame, textvariable=var, values=values, state="normal")
+                only_options = opts.get("only_options", False)
+                entry = ttk.Combobox(frame, textvariable=var, values=values, state="readonly" if only_options else "normal")
                 entry.var = var
             else:  # text
                 var = tk.StringVar(value=str(value) if value is not None else "")
