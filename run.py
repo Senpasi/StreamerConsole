@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 import os
 from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, backup_config, save_config
+import logging
 from formats import get_formatter, get_parser
 from protocols import get_sender, get_receiver
 from donate_sources import get_donate_sources
@@ -19,7 +20,21 @@ from parameters_dialog import ParametersDialog
 from event_editor import EventEditorDialog
 from ttkbootstrap_icons_bs import BootstrapIcon
 from upstream_templates import load_template
+from pools import get_pool_class
 # from mission_messages import message_generator
+
+
+class QueueHandler(logging.Handler):
+    """Обработчик, который перенаправляет записи лога в очередь."""
+    def __init__(self, log_queue):
+        super().__init__()
+        self.log_queue = log_queue
+
+    def emit(self, record):
+        try:
+            self.log_queue.put(self.format(record))
+        except Exception:
+            self.handleError(record)
 
 
 class EventApp(tk.Tk):
@@ -28,6 +43,10 @@ class EventApp(tk.Tk):
 
         self.messagebox = messagebox
         self.log_queue = queue.Queue()
+        self.queue_handler = QueueHandler(self.log_queue)
+        self.queue_handler.setFormatter(logging.Formatter('%(levelname)s: %(name)s: %(message)s'))
+        logging.getLogger().addHandler(self.queue_handler)
+        logging.getLogger().setLevel(logging.INFO)
 
         # Загрузим конфигурационные данные
         self.config_data = load_config_with_recovery(os.path.join(CONFIG_DIR, "config.json"))
@@ -83,6 +102,9 @@ class EventApp(tk.Tk):
 
         # Фрейм для динамических полей источников контекста
         self.context_ui = None
+
+        # Форма для вывода опросов
+        self._poll_window = None
 
         # Настройка TreeView для вывода событий
         columns = ('autostart', 'id', 'name', 'price')
@@ -143,6 +165,10 @@ class EventApp(tk.Tk):
         self.delete_event_btn.grid(row=0, column=3, padx=5)
         self.delete_event_btn.config(state='disabled')
 
+        icon_poll = BootstrapIcon("list-task", size=18, color="#fd7e14", style="outline")
+        self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text="Опрос", compound="left", command=self.show_poll_window)
+        self.poll_btn.grid(row=0, column=4, padx=5)
+
         # Добавляем лог-окно под кнопками
         log_frame = tk.Frame(self)
         log_frame.grid(row=5, column=0, columnspan=2, padx=20, pady=10, sticky="nsew")
@@ -162,6 +188,8 @@ class EventApp(tk.Tk):
         self.context = Context()
         self.context_sources = []
         self.load_context_sources()
+
+        self.poll = None
 
         self.upstream = Upstream(
             options = self.config_data.get("upstreamer", {}),
@@ -291,7 +319,7 @@ class EventApp(tk.Tk):
                 # self.tree.item(item_id, values=(self._draw_checkbox(state),) + tuple(values))
                 self.tree.item(item_id, values=(self._draw_checkbox(state),) + tuple(values[1:]))
 
-    def check_log_queue(self):
+    def check_log_queue(self, event=None):
         """Вызывается в главном потоке — обрабатывает сообщения из очереди"""
         try:
             while True:  # Пока есть сообщения
@@ -441,6 +469,32 @@ class EventApp(tk.Tk):
         self.log(f"🗑️ Событие удалено: {event_name} (ID: {event_id})")
         self.update_button_states()
 
+    def show_poll_window(self):
+        """Показывает окно опроса"""
+        if not self.poll:
+            self.log("[Опрос] Нет активного опроса")
+            return
+
+        # Если окно уже открыто — фокус на него
+        if hasattr(self, '_poll_window') and self._poll_window:
+            self._poll_window.lift()
+            return
+
+        self._poll_window = self.poll.getForm(self, self._on_poll_window_close, self._on_poll_finish)
+        self.poll.update_poll_display()
+
+    def _on_poll_window_close(self):
+        """Обработка закрытия окна опроса"""
+        if hasattr(self, '_poll_window') and self._poll_window:
+            self._poll_window.destroy()
+            self._poll_window = None
+
+    def _on_poll_finish(self):
+        """Обработка завершения опроса"""
+        data = self.poll.get_finish_data()
+        self._finalize_send('poll_finish', data)
+        self.log(f"[Опрос] Опрос завершен, {data}")
+
     def update_button_states(self, event=None):
         if self.tree.selection():
             self.launch_event_btn.config(state='normal')
@@ -450,6 +504,7 @@ class EventApp(tk.Tk):
             self.launch_event_btn.config(state='disabled')
             self.edit_event_btn.config(state='disabled')
             self.delete_event_btn.config(state='disabled')
+        self.poll_btn.config(state='normal' if self.poll else 'disabled')
 
     def on_tree_motion(self, event):
         """Показывает подсказку при наведении на строку"""
@@ -513,10 +568,27 @@ class EventApp(tk.Tk):
                 self._finalize_send(event_id, event_data)
 
         except Exception as e:
-            self.log(f"[ERROR] Ошибка подготовки события: {e}")
+            import traceback
+            self.log(f"[ERROR] Ошибка подготовки события: {e}\nTraceback: {traceback.format_exc()}")
 
     def _finalize_send(self, event_id, event_data):
         """Финальный этап отправки: форматирование и отправка"""
+        console_events = event_data.pop('console_events', [])
+        for console_event in console_events:
+            action = console_event.get('action')
+            if action == 'new_poll':
+                if self.poll:
+                    self.poll.on_new_poll(console_event)
+                    self.log(f"Обновлен опрос")
+                else:
+                    if poll_class := get_pool_class(console_event.get('type')):
+                        self.poll = poll_class(console_event, self.log)
+                        self.log(f"Новый опрос запущен: {console_event.get('type')}")
+                    else:
+                        self.log(f"[ERROR] Не удалось запустить опрос: {console_event.get('type')}")
+                self.update_button_states()
+                self.show_poll_window()
+                return
         try:
             formatter = get_formatter(self.current_profile.get('format', 'plain'))
             message = formatter(event_id, event_data, self.current_profile)
@@ -676,7 +748,8 @@ class EventApp(tk.Tk):
             if not data:
                 self.log(f"[ИГРА] Сообщение игры не соответствует формату: {message}")
                 return
-            if data.get('action') == 'generate_reinforcement_message':
+            action = data.get('action')
+            if action == 'generate_reinforcement_message':
                 self.log(f"[ИГРА] Запрос на генерацию сообщения для доната")
                 # mission_name = data.get('mission_name')
                 # description = f"{data.get('brief','')}"
@@ -687,7 +760,7 @@ class EventApp(tk.Tk):
                 #     mission_name,
                 #     description
                 # )
-            elif data.get('action') == 'upstream':
+            elif action == 'upstream':
                 template = load_template(template_name=self.current_profile.get('upstream_template', 'default.j2'),
                                          profile=self.current_profile_key,
                                          logger=self.log)
@@ -696,11 +769,25 @@ class EventApp(tk.Tk):
                         'title': self.current_profile.get('upstream_title', ''),
                         'body': template.render(**data)
                     })
-            elif data.get('action') == 'context-stream':
+            elif action == 'context-stream':
                 self.context.add(data.get('source','game-stream'), data.get('text'))
-            elif data.get('action') == 'context':
+            elif action == 'context':
                 source = data.pop('source','game')
                 self.context.set(source, data)
+            elif action == 'poll':
+                if self.poll:
+                    self.poll.on_game_message(data)
+                else:
+                    self.log(f"[ИГРА] Получено сообщение опроса, но опрос не запущен")
+            elif action == 'new_poll':
+                if self.poll:
+                    self.poll.on_new_poll(data)
+                    self.log(f"[ИГРА] Новый опрос запущен")
+                else:
+                    self.poll = get_pool_class(data.get('type'))(data, self.log)
+                    self.log(f"[ИГРА] Новый опрос запущен: {data.get('type')}")
+                self.update_button_states()
+                self.show_poll_window()
             else:
                 self.log(f"[ИГРА] {message}")
         except ValueError as e:
@@ -768,6 +855,7 @@ class EventApp(tk.Tk):
         self.donation_sources_stop()
         self.receiver.stop()
         self.log("Приложение закрывается...")
+        time.sleep(0.5)
         self.destroy()
 
 
