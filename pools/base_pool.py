@@ -58,6 +58,12 @@ class BasePool:
         self.poll_window.transient(parent)
         self.poll_window.resizable(True, True)
 
+        # Центрирование
+        self.poll_window.update_idletasks()
+        x = parent.winfo_x() + 20 + (parent.winfo_width() // 2) - (self.poll_window.winfo_width() // 2)
+        y = parent.winfo_y() + 20 + (parent.winfo_height() // 2) - (self.poll_window.winfo_height() // 2)
+        self.poll_window.geometry(f"+{x}+{y}")
+
         # Заголовок
         title_label = ttk.Label(self.poll_window, text=self.getTitle(), font=("Helvetica", 12, "bold"))
         title_label.pack(pady=10)
