@@ -43,7 +43,7 @@ class HTTPReceiver(BaseReceiver):
     Если нет — лучше не использовать HTTPReceiver напрямую.
     """
 
-    def __init__(self, options: Dict, on_message: Callable[[str], None], logger: logging.Logger = None):
+    def __init__(self, options: Dict, on_message: Callable[[str], None], logger = None):
         super().__init__(options, on_message, logger)
         self.host = options.get("host", "127.0.0.1")
         self.port = options.get("port", 8000)
