@@ -169,9 +169,12 @@ class EventApp(tk.Tk):
         self.delete_event_btn.grid(row=0, column=3, padx=5)
         self.delete_event_btn.config(state='disabled')
 
-        icon_poll = BootstrapIcon("list-task", size=18, color="#fd7e14", style="outline")
-        self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text="Опрос", compound="left", command=self.show_poll_window)
-        self.poll_btn.grid(row=0, column=4, padx=5)
+        if self.config_data.get('enable_pools', False):
+            icon_poll = BootstrapIcon("list-task", size=18, color="#fd7e14", style="outline")
+            self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text="Опрос", compound="left", command=self.show_poll_window)
+            self.poll_btn.grid(row=0, column=4, padx=5)
+        else:
+            self.poll_btn = None
 
         icon_context = BootstrapIcon("card-list", size=18, color="#6f42c1", style="outline")
         self.context_btn = ttk.Button(btn_frame, image=icon_context.image, text="Контекст", compound="left", command=self.show_context_window)
@@ -520,7 +523,8 @@ class EventApp(tk.Tk):
             self.launch_event_btn.config(state='disabled')
             self.edit_event_btn.config(state='disabled')
             self.delete_event_btn.config(state='disabled')
-        self.poll_btn.config(state='normal' if self.poll else 'disabled')
+        if self.poll_btn:
+            self.poll_btn.config(state='normal' if self.poll else 'disabled')
 
     def on_tree_motion(self, event):
         """Показывает подсказку при наведении на строку"""
