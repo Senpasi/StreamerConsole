@@ -16,6 +16,7 @@
   "donation_sources": [],
   "donation_check_delay": 30,
   "theme": "Sun Valley Dark",
+  "enable_pools": false,
   "context_sources": [],
   "edit_dialog_format": "json",
   "upstreamer": {}
@@ -34,6 +35,7 @@
 Так как запросы поступают асинхронно, а проверка проверяет только локальный буфер. 
 Для donatepay рекомендуется ставить 5-30 секунд, так как скрипт отправляет запросы на сервер, который ограничивает частоту запросов.
 - `theme` - тема интерфейса, доступные варианты: "Sun Valley Dark", "Sun Valley Light" и стандартные для tkinter в вашей ОС
+- `enable_pools` - включить поддержку опросов
 - `context_sources` - массив конфигураций источников контекста
 - `edit_dialog_format` - формат диалога редактирования параметров события 'json' или 'yaml
 - `upstreamer` - настройки загрузки состояния игры на внешний сервер
