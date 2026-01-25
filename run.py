@@ -7,6 +7,7 @@ from datetime import datetime
 import os
 from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, backup_config, save_config
 import logging
+from logs_handler import QueueHandler
 from formats import get_formatter, get_parser
 from protocols import get_sender, get_receiver
 from donate_sources import get_donate_sources
@@ -23,19 +24,6 @@ from upstream_templates import load_template
 from pools import get_pool_class
 from context_view import ContextView
 # from mission_messages import message_generator
-
-
-class QueueHandler(logging.Handler):
-    """Обработчик, который перенаправляет записи лога в очередь."""
-    def __init__(self, log_queue):
-        super().__init__()
-        self.log_queue = log_queue
-
-    def emit(self, record):
-        try:
-            self.log_queue.put(self.format(record))
-        except Exception:
-            self.handleError(record)
 
 
 class EventApp(tk.Tk):
