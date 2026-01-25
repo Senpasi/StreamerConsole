@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 import re
+from chlorophyll import CodeView
+from pygments.lexers import get_lexer_by_name
 
 
 def get_nested_value(data, path: str, default=None):
@@ -124,6 +126,7 @@ class ParametersDialog:
         frame.pack(padx=20, pady=20, fill="both", expand=True)
 
         # Создаём поля
+        row = 0
         for i, (key, opts) in enumerate(self.parameters.items()):
             label_text = opts.get("label", key.replace("_", " ").title())
             tk.Label(frame, text=label_text).grid(row=i, column=0, sticky="w", pady=5)
@@ -156,12 +159,57 @@ class ParametersDialog:
                 only_options = opts.get("only_options", False)
                 entry = ttk.Combobox(frame, textvariable=var, values=values, state="readonly" if only_options else "normal")
                 entry.var = var
+
+            elif param_type == "textarea":
+                text_frame = tk.Frame(frame)
+                text_frame.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
+                text_widget = tk.Text(text_frame, height=opts.get("height", 5), width=40)
+                scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=text_widget.yview)
+                text_widget.configure(yscrollcommand=scrollbar.set)
+
+                text_widget.pack(side="left", fill="both", expand=True)
+                scrollbar.pack(side="right", fill="y")
+
+                if value:
+                    text_widget.insert("1.0", str(value))
+
+                entry = text_widget
+                entry.widget_type = "textarea"
+
+            elif param_type == "code":
+                # Используем ChlorophyllText
+                text_frame = tk.Frame(frame)
+                text_frame.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
+                frame.grid_columnconfigure(0, weight=1)
+
+                lexer = opts.get("lexer", "text")  # например: "python", "sql", "json"
+                font_name = opts.get("font", "Consolas")
+                font_size = opts.get("font_size", 10)
+
+                code_widget = CodeView(
+                    text_frame,
+                    lexer=get_lexer_by_name(lexer),
+                    color_scheme="dracula",
+                    font="Consolas 11",
+                    default_context_menu=True,
+                    undo=True
+                )
+                code_widget.pack(fill="both", expand=True)
+
+                if value:
+                    code_widget.content = str(value)
+
+                entry = code_widget
+                entry.widget_type = "code"
+                self.entries[key] = entry
+
             else:  # text
                 var = tk.StringVar(value=str(value) if value is not None else "")
                 entry = tk.Entry(frame, textvariable=var)
                 entry.var = var
 
-            entry.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
+            if param_type != "textarea":
+                entry.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
             self.entries[key] = entry
 
         frame.grid_columnconfigure(1, weight=1)
@@ -178,8 +226,14 @@ class ParametersDialog:
         result = {}
         for key, widget in self.entries.items():
             try:
+                widget_type = widget.widget_type if hasattr(widget, "widget_type") else None
                 if isinstance(widget, tk.Checkbutton):
                     result[key] = widget.var.get()
+                elif widget_type == "textarea":
+                    result[key] = widget.get("1.0", "end-1c").strip() or None
+                elif widget_type == "code":
+                    raw = widget.content.strip()
+                    result[key] = raw if raw else None
                 else:
                     if self.parameters[key].get("type") == "number":
                         result[key] = float(widget.var.get())
