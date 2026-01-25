@@ -21,6 +21,7 @@ from event_editor import EventEditorDialog
 from ttkbootstrap_icons_bs import BootstrapIcon
 from upstream_templates import load_template
 from pools import get_pool_class
+from context_view import ContextView
 # from mission_messages import message_generator
 
 
@@ -106,6 +107,9 @@ class EventApp(tk.Tk):
         # Форма для вывода опросов
         self._poll_window = None
 
+        # Форма для просмотра содержимого контекста
+        self._context_view = None
+
         # Настройка TreeView для вывода событий
         columns = ('autostart', 'id', 'name', 'price')
         self.tree = ttk.Treeview(self, columns=columns, show='headings')
@@ -168,6 +172,10 @@ class EventApp(tk.Tk):
         icon_poll = BootstrapIcon("list-task", size=18, color="#fd7e14", style="outline")
         self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text="Опрос", compound="left", command=self.show_poll_window)
         self.poll_btn.grid(row=0, column=4, padx=5)
+
+        icon_context = BootstrapIcon("card-list", size=18, color="#6f42c1", style="outline")
+        self.context_btn = ttk.Button(btn_frame, image=icon_context.image, text="Контекст", compound="left", command=self.show_context_window)
+        self.context_btn.grid(row=0, column=5, padx=5)
 
         # Добавляем лог-окно под кнопками
         log_frame = tk.Frame(self)
@@ -482,6 +490,14 @@ class EventApp(tk.Tk):
 
         self._poll_window = self.poll.getForm(self, self._on_poll_window_close, self._on_poll_finish)
         self.poll.update_poll_display()
+
+    def show_context_window(self):
+        """Открывает окно для просмотра содержимого контекста"""
+        # Если окно уже открыто — просто фокусируем
+        if self._context_view:
+            self._context_view.lift()
+            return
+        self._context_view = ContextView(self)
 
     def _on_poll_window_close(self):
         """Обработка закрытия окна опроса"""
