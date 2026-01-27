@@ -1,10 +1,13 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, filedialog
+import json
+import os
 
 
 class ContextView:
-    def __init__(self, parent):
+    def __init__(self, parent, logger):
         self.parent = parent
+        self.logger = logger
         self._context_window = tk.Toplevel(self.parent)
         self._context_window.title("Контекст")
         self._context_window.geometry("800x500")
@@ -51,14 +54,30 @@ class ContextView:
         value_scroll.pack(side=tk.RIGHT, fill=tk.Y)
         self.context_value_text.config(yscrollcommand=value_scroll.set)
 
-        # Кнопка обновить
-        btn_refresh = ttk.Button(self._context_window, text="Обновить", command=self.update_context_listbox)
-        btn_refresh.pack(side=tk.BOTTOM, pady=5)
+        # --- Кнопки ---
+        button_frame = ttk.Frame(self._context_window)
+        button_frame.pack(side=tk.BOTTOM, fill=tk.X, padx=5, pady=5)
+
+        btn_refresh = ttk.Button(button_frame, text="Обновить", command=self.update_context_listbox)
+        btn_refresh.pack(side=tk.LEFT, padx=(0, 5))
+
+        btn_save = ttk.Button(button_frame, text="Сохранить как...", command=self._save_context_to_file)
+        btn_save.pack(side=tk.LEFT, padx=(0, 5))
+
+        btn_load = ttk.Button(button_frame, text="Загрузить", command=self._load_context_from_file)
+        btn_load.pack(side=tk.LEFT, padx=(0, 5))
+
+        btn_clear = ttk.Button(button_frame, text="Очистить", command=self._clear_context)
+        btn_clear.pack(side=tk.LEFT)
 
         # Если есть ключи — выбрать первый
         if self.context_listbox.size() > 0:
             self.context_listbox.selection_set(0)
             self._on_context_key_select()
+
+    def log(self, message, level="info"):
+        if self.logger:
+            self.logger(f"[{self.__class__.__name__}] {message}", level)
 
     def update_context_listbox(self):
         """Обновляет список ключей контекста"""
@@ -70,22 +89,130 @@ class ContextView:
             self.context_listbox.insert(tk.END, key)
 
     def _on_context_key_select(self, event=None):
-        """Отображает значение для выбранного ключа"""
+        """Отображает значение для выбранного ключа в формате JSON или YAML"""
         selected = self.context_listbox.curselection()
         if not selected:
             return
         key = self.context_listbox.get(selected[0])
         value = self.parent.context.get(key)
 
+        # Определяем формат отображения
+        fmt = self.parent.config_data.get('context_view_format', 'json').lower()
+
         self.context_value_text.config(state='normal')
         self.context_value_text.delete(1.0, tk.END)
 
-        import pprint
-        pp = pprint.PrettyPrinter(indent=2)
-        formatted_value = pp.pformat(value)
+        try:
+            if fmt == 'json':
+                import json
+                formatted = json.dumps(value, ensure_ascii=False, indent=2)
+            elif fmt == 'yaml':
+                import yaml
+                formatted = yaml.dump(value, allow_unicode=True, default_flow_style=False, sort_keys=False, indent=2)
+            else:  # fallback
+                import pprint
+                pp = pprint.PrettyPrinter(indent=2)
+                formatted = pp.pformat(value)
+        except Exception as e:
+            formatted = f"[Ошибка форматирования: {e}]\n" + str(value)
 
-        self.context_value_text.insert(tk.END, formatted_value)
+        self.context_value_text.insert(tk.END, formatted)
         self.context_value_text.config(state='disabled')
+
+    def _save_context_to_file(self):
+        """Сохраняет текущий контекст в файл JSON или YAML"""
+        filename = filedialog.asksaveasfilename(
+            title="Сохранить контекст как...",
+            defaultextension=".yaml",
+            filetypes=[
+                ("YAML files", "*.yaml;*.yml"),
+                ("JSON files", "*.json"),
+                ("All files", "*.*")
+            ]
+        )
+        if not filename:
+            return
+
+        context_data = self.parent.context.get_all()
+
+        try:
+            if filename.endswith('.json'):
+                with open(filename, 'w', encoding='utf-8') as f:
+                    json.dump(context_data, f, ensure_ascii=False, indent=4)
+            elif filename.endswith('.yaml') or filename.endswith('.yml'):
+                import yaml
+                with open(filename, 'w', encoding='utf-8') as f:
+                    yaml.dump(context_data, f, allow_unicode=True, default_flow_style=False, sort_keys=False, indent=2)
+            else:
+                # Попробуем угадать по расширению, иначе — YAML по умолчанию
+                import yaml
+                with open(filename, 'w', encoding='utf-8') as f:
+                    yaml.dump(context_data, f, allow_unicode=True, default_flow_style=False, sort_keys=False, indent=2)
+
+            self.log(f"Контекст сохранён в файл: {filename}")
+        except Exception as e:
+            self.log(f"Ошибка при сохранении контекста: {str(e)}", "error")
+            messagebox.showerror("Ошибка", f"Не удалось сохранить файл:\n{str(e)}")
+
+    def _load_context_from_file(self):
+        """Загружает контекст из файла JSON или YAML"""
+        filename = filedialog.askopenfilename(
+            title="Загрузить контекст из файла",
+            filetypes=[
+                ("JSON and YAML files", "*.json;*.yaml;*.yml"),
+                ("JSON files", "*.json"),
+                ("YAML files", "*.yaml;*.yml"),
+                ("All files", "*.*")
+            ]
+        )
+        if not filename:
+            return
+
+        if not messagebox.askyesno("Подтверждение", "Вы уверены, что хотите загрузить этот контекст?\n"
+                                                   "Текущий контекст будет заменён."):
+            return
+
+        try:
+            data = None
+            if filename.endswith('.json'):
+                with open(filename, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+            elif filename.endswith('.yaml') or filename.endswith('.yml'):
+                import yaml
+                with open(filename, 'r', encoding='utf-8') as f:
+                    data = yaml.safe_load(f) or {}
+            else:
+                # Попробуем определить по содержимому
+                with open(filename, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                if content.strip().startswith('{'):
+                    data = json.loads(content)
+                else:
+                    import yaml
+                    data = yaml.safe_load(content) or {}
+
+            self.parent.context.clear()
+            for key, value in data.items():
+                self.parent.context.set(key, value)
+
+            self.update_context_listbox()
+            self._on_context_key_select()
+            self.log(f"Контекст загружен из файла: {filename}")
+        except Exception as e:
+            self.log(f"Ошибка при загрузке контекста: {str(e)}", "error")
+            messagebox.showerror("Ошибка", f"Не удалось загрузить файл:\n{str(e)}")
+
+    def _clear_context(self):
+        """Очищает весь контекст"""
+        if not messagebox.askyesno("Подтверждение", "Вы действительно хотите очистить весь контекст?"):
+            return
+
+        self.parent.context.clear()
+        self.update_context_listbox()
+        self.context_value_text.config(state='normal')
+        self.context_value_text.delete(1.0, tk.END)
+        self.context_value_text.config(state='disabled')
+        self.log("Контекст очищен пользователем.")
 
     def _on_context_window_close(self):
         """Закрытие окна контекста"""

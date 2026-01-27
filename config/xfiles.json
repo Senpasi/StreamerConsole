@@ -46,6 +46,25 @@
             }
         },
         {
+            "id": "soldier_message",
+            "name": "Сообщение бойцу",
+            "description": "Отладка",
+            "price": 1.0,
+            "parameters": {
+                "soldier_name": {
+                    "label": "Имя бойца",
+                    "type": "select",
+                    "options": "xcom.soldiers[].name",
+                    "default": ""
+                },
+                "message": {
+                    "label": "Сообщение",
+                    "type": "textarea",
+                    "default": ""
+                }
+            }
+        },
+        {
             "id": "ask_info",
             "name": "Запрос информации у игры",
             "description": "Вызывает обновление контекста, например, имена бойцов",
@@ -139,6 +158,21 @@
         "reinforcement_xcom_bluster_guy",
         "reinforcement_xcom_turrets",
         "reinforcement_alien_battleship"
+    ],
+    "triggers": [
+        {
+            "type" : "on_context_update",
+            "class": "soldier_profile_generator",
+            "config": {
+                "condition": { "source": "xcom", "has_soldiers": true}
+            }
+        },
+        {
+            "type": "on_game_action",
+            "class": "openai_message",
+            "actions": ["context","context-stream"],
+            "prompt": "XComSoldierTalks"
+        }
     ],
     "pipe_path": "\\\\.\\pipe\\game-event-pipe",
     "pipe_path_receive": "\\\\.\\pipe\\game-event-pipe-response",

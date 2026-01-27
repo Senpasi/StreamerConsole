@@ -33,6 +33,7 @@ game-event-generated.iml
 
 #vosk models
 /context_sources/vosk_models/
+/config/contexts/
 
 # PyInstaller
 #  Usually these files are written by a python script from a template

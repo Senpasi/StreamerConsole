@@ -1,6 +1,19 @@
+import os
+import json
+from config import CONFIG_DIR
+
+CONTEXT_DIR = os.path.join(CONFIG_DIR, "contexts")
+os.makedirs(CONTEXT_DIR, exist_ok=True)
+
+
 class Context:
-    def __init__(self):
+    def __init__(self, logger=None):
         self._data = {}
+        self.logger = logger
+
+    def log(self, message, level="info"):
+        if self.logger:
+            self.logger(f"[{self.__class__.__name__}] {message}", level)
 
     def add(self, key, value):
         if key not in self._data:
@@ -19,10 +32,32 @@ class Context:
             return []
 
     def get_all(self):
-        return self._data
+        return self._data.copy()
 
     def clear(self):
-        self._data = {}
+        self._data.clear()
+
+    def load(self, profile_key):
+        """Загружает контекст из файла по ключу профиля"""
+        path = os.path.join(CONTEXT_DIR, f"{profile_key}.json")
+        try:
+            if os.path.exists(path):
+                with open(path, 'r', encoding='utf-8') as f:
+                    self._data = json.load(f)
+            else:
+                self._data.clear()
+        except Exception as e:
+            self.log(f"[Context] Ошибка загрузки контекста: {e}", "error")
+            self._data.clear()
+
+    def save(self, profile_key):
+        """Сохраняет контекст в файл по ключу профиля"""
+        path = os.path.join(CONTEXT_DIR, f"{profile_key}.json")
+        try:
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(self._data, f, ensure_ascii=False, indent=4)
+        except Exception as e:
+            self.log(f"[Context] Ошибка сохранения контекста: {e}", "error")
 
     def __iter__(self):
         return iter(self._data)

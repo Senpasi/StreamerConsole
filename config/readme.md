@@ -11,14 +11,17 @@
 ```json
 {
   "selected_profile": "default",
-  "llm_api_base": "http://localhost:8080/v1",
-  "llm_api_key": "",
+  "openai": {
+    "api_key": "sk-...",
+    "base_url": "https://openrouter.ai/api/v1/chat/completions"
+  },
   "donation_sources": [],
   "donation_check_delay": 30,
   "theme": "Sun Valley Dark",
   "enable_pools": false,
   "context_sources": [],
   "edit_dialog_format": "json",
+  "context_view_format": "json",
   "upstreamer": {}
 }
 ```
@@ -26,8 +29,7 @@
 ### Параметры:
 
 - `selected_profile` - ключ активного профиля событий (имя файла без расширения)
-- `llm_api_base` - базовый URL для LLM API (если используется)
-- `llm_api_key` - ключ для LLM API (если требуется аутентификация)
+- `openai` - настройки для OpenAI API (see https://github.com/openai/openai-python)
 - `donation_sources` - массив конфигураций источников донатов
 - `donation_check_delay` - интервал проверки донатов в секундах. 
 Выбор зависит от принципа работы скрипта проверки донатов, 
@@ -38,6 +40,7 @@
 - `enable_pools` - включить поддержку опросов
 - `context_sources` - массив конфигураций источников контекста
 - `edit_dialog_format` - формат диалога редактирования параметров события 'json' или 'yaml
+- `context_view_format` - формат диалога просмотра контекста 'json' или 'yaml
 - `upstreamer` - настройки загрузки состояния игры на внешний сервер
   - `url` - cсылка на сервер
   - `send_profile` - отправлять профиль при сохранении

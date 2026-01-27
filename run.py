@@ -5,7 +5,7 @@ import threading
 import time
 from datetime import datetime
 import os
-from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, backup_config, save_config
+from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, CONTEXT_DIR, backup_config, save_config
 import logging
 from logs_handler import QueueHandler
 from formats import get_formatter, get_parser
@@ -13,8 +13,10 @@ from protocols import get_sender, get_receiver
 from donate_sources import get_donate_sources
 from context_sources import get_context_sources
 from event_preprocessors import get_preprocessors
+from triggers import get_trigger
 from context import Context
 from context_ui import ContextSourcesUI
+from prompts_lib import PromptsLib
 from upstream import Upstream
 from tooltip import Tooltip
 from parameters_dialog import ParametersDialog
@@ -23,6 +25,7 @@ from ttkbootstrap_icons_bs import BootstrapIcon
 from upstream_templates import load_template
 from pools import get_pool_class
 from context_view import ContextView
+import openai
 # from mission_messages import message_generator
 
 
@@ -185,6 +188,8 @@ class EventApp(tk.Tk):
         self.log("Приложение запущено.")
 
         self.context = Context()
+        self.context.load(self.current_profile_key)
+        self.log(f"Контекст загружен для профиля: {self.current_profile_key}")
         self.context_sources = []
         self.load_context_sources()
 
@@ -196,6 +201,9 @@ class EventApp(tk.Tk):
         )
         if not self.upstream.url:
             self.log("Не указан URL для отправки данных в Upstreamer.")
+
+        self.prompts_lib = PromptsLib()
+        self.openai_client = None
 
         self.load_events_from_profile()
         self.update_button_states()
@@ -242,8 +250,8 @@ class EventApp(tk.Tk):
             self.messagebox.showerror("Ошибка", f"Не удалось открыть папку: {e}")
 
     def on_profile_change(self, event=None):
+        self.context.save(self.current_profile_key)
         selected_display_name = self.profile_var.get()
-        # Найдём ключ профиля по отображаемому имени
         for key, profile in self.profiles.items():
             if profile.get('name') == selected_display_name:
                 self.current_profile_key = key
@@ -251,6 +259,8 @@ class EventApp(tk.Tk):
                 self.log(f"Выбран профиль: {profile['name']}")
                 self.load_events_from_profile()
                 break
+        self.context.load(self.current_profile_key)
+        self.log(f"Контекст загружен для профиля: {self.current_profile_key}")
         protocol = self.current_profile.get('protocol', 'pipe')
         self.sender = get_sender(protocol)(
             options = self.current_profile,
@@ -488,7 +498,7 @@ class EventApp(tk.Tk):
         if self._context_view:
             self._context_view.lift()
             return
-        self._context_view = ContextView(self)
+        self._context_view = ContextView(self, self.log)
 
     def _on_poll_window_close(self):
         """Обработка закрытия окна опроса"""
@@ -501,6 +511,7 @@ class EventApp(tk.Tk):
         data = self.poll.get_finish_data()
         self._finalize_send('poll_finish', data)
         self.log(f"[Опрос] Опрос завершен, {data}")
+        self._run_triggers('on_poll_finish', poll_data=data)
 
     def update_button_states(self, event=None):
         if self.tree.selection():
@@ -556,6 +567,8 @@ class EventApp(tk.Tk):
             event_data = self.current_profile.get('additional_data', {})
             if donation:
                 event_data['donation'] = donation
+
+            self._run_triggers('on_event_launch', event_id=event_id, event_data=event_data, donation=donation)
 
             event_row = self.get_event_row(event_id, {})
             event_data.update(event_row)
@@ -661,6 +674,7 @@ class EventApp(tk.Tk):
                                 send_thread.daemon = True
                                 send_thread.start()
                                 matched = True
+                                self._run_triggers('on_donation_match', donation=donation, event_id=event_id)
                                 break
                         if matched:
                             break  # Один донат — одно событие
@@ -731,6 +745,8 @@ class EventApp(tk.Tk):
             self.log(f"[ERROR] Не удалось сохранить профиль: {e}")
             messagebox.showerror("Ошибка", f"Не удалось сохранить: {e}")
 
+        self._run_triggers('on_profile_save', profile_key=self.current_profile_key)
+
     def get_event_row(self, event_id, default=None):
         for event in self.current_profile.get('events', []):
             if event.get('id') == event_id:
@@ -757,6 +773,8 @@ class EventApp(tk.Tk):
                 self.log(f"[ИГРА] Сообщение игры не соответствует формату: {message}")
                 return
             action = data.get('action')
+            if 'action' in data:
+                self._run_triggers('on_game_action', action=data['action'], raw=message, parsed=data)
             if action == 'generate_reinforcement_message':
                 self.log(f"[ИГРА] Запрос на генерацию сообщения для доната")
                 # mission_name = data.get('mission_name')
@@ -806,7 +824,8 @@ class EventApp(tk.Tk):
     def on_context_message(self, source, text):
         """Обрабатывает данные из источников контекста"""
         self.context.add(source.getId(), text)
-        self.log(f"[Контекст] {source.getId()}: {text}")
+        self.log(f"[Контекст] {source.getId()}: {text}", 'debug')
+        self._run_triggers('on_context_update', source=source, text=text)
 
     def load_context_sources(self):
         for src in self.config_data.get("context_sources", []):
@@ -853,6 +872,37 @@ class EventApp(tk.Tk):
         except Exception as e:
             self.log(f"[ERROR] Ошибка при остановке {source.getId()}: {e}")
 
+    def _run_triggers(self, trigger_type, **kwargs):
+        """Запускает триггеры заданного типа из текущего профиля"""
+        triggers = self.current_profile.get('triggers', [])
+        for trigger in triggers:
+            try:
+                trigger_types = trigger.get('type', [])
+                if isinstance(trigger_types, str):
+                    trigger_types = [trigger_types]
+                if trigger_type not in trigger_types:
+                    continue
+                if not trigger.get('enabled', True):
+                    continue
+                trigger_obj = get_trigger(trigger['class'])(self, trigger, self.log)
+
+                if 'condition' in trigger:
+                    if not trigger_obj.check_condition(kwargs):
+                        continue
+
+                action = trigger.get('action')
+                trigger_obj.execute_action(action, kwargs)
+            except Exception as e:
+                self.log(f"[ERROR] Ошибка при выполнении триггера {trigger.get('name', '')}: {e}")
+
+    def get_openai_client(self):
+        if self.openai_client:
+            return self.openai_client
+        if openai_config := self.config_data.get('openai'):
+            self.openai_client = openai.OpenAI(**openai_config)
+            return self.openai_client
+        return None
+
     def on_closing(self):
         """Вызывается при закрытии окна"""
         for source in self.context_sources:
@@ -862,6 +912,7 @@ class EventApp(tk.Tk):
                 self.log(f"[ERROR] Ошибка при остановке источника контекста: {e}")
         self.donation_sources_stop()
         self.receiver.stop()
+        self.context.save(self.current_profile_key)
         self.log("Приложение закрывается...")
         time.sleep(0.5)
         self.destroy()
