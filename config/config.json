@@ -26,12 +26,14 @@
             "type": "YoutubeChat",
             "title": "Модуль загрузки сообщений из YouTube чата",
             "enabled": false,
-            "httpx_options": {
+            "httpx": {
                 "proxy": "socks5://127.0.0.1:1080",
                 "http2": true
             }
         }
     ],
-    "llm_api_base": "http://localhost:8080/v1",
-    "llm_api_key": ""
+    "openai": {
+        "api_key": "",
+        "base_url": "https://openrouter.ai/api/v1/chat/completions"
+    }
 }

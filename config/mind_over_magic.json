@@ -1,0 +1,72 @@
+{
+    "name": "Mind over Magic",
+    "protocol": "mind_over_magic",
+    "events": [
+        {
+            "id": "AddName",
+            "name": "Добавь имя",
+            "description": "Добавляет в лист ожидания. Имя получит один из призываемых студентов.",
+            "price": 250.0,
+            "before_format": [
+                {
+                    "preprocessor": "extract_name",
+                    "field_name": "user_name"
+                }
+            ],
+            "parameters": {
+                "user_name": {
+                    "label": "Имя студента",
+                    "type": "text",
+                    "default": ""
+                },
+                "has_been_used": {
+                    "label": "has_been_used",
+                    "type": "checkbox"
+                },
+                "chatter_type": {
+                    "label": "Тип",
+                    "type": "select",
+                    "options": ["Viewer","Subscriber","VIP"],
+                    "only_options": true
+                }
+            }
+        },
+        {
+            "id": "PollStatus",
+            "name": "Передать статус опроса",
+            "price": 1.0
+        },
+        {
+            "id": "CompletePoll",
+            "name": "Запустить событие",
+            "description": "Имитация завершения голосования",
+            "price": 150.0
+        },
+        {
+            "id": "console_poll",
+            "name": "Тестовый опрос для отладки интерфейса",
+            "price": 1.0,
+            "console_events": [
+                {
+                    "action": "new_poll",
+                    "type": "SimpleChosePool",
+                    "title": "Тестовый опрос для отладки интерфейса",
+                    "choices": ["Да", "Нет"]
+                }
+            ]
+        }
+    ],
+    "autostart_values": [
+        "AddName",
+        "CompletePoll"
+    ],
+    "format": "json",
+    "format_receive": "json",
+    "upstream_map": {
+        "default": {
+            "title": "{{ title }}",
+            "body": "{{ render_template('mind_over_magic\\default.j2', data) }}"
+        }
+    },
+    "profile_format": "json"
+}

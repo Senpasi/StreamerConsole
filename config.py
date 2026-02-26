@@ -14,6 +14,9 @@ else:
 CONFIG_DIR = os.path.join(BASE_DIR, 'config')
 os.makedirs(CONFIG_DIR, exist_ok=True)
 
+CONTEXT_DIR = os.path.join(CONFIG_DIR, "contexts")
+os.makedirs(CONTEXT_DIR, exist_ok=True)
+
 def load_config_with_recovery(config_file):
     """Загружает config, при ошибке предлагает восстановить из бэкапа"""
     # Попробуем загрузить основной
