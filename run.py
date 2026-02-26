@@ -791,19 +791,15 @@ class EventApp(tk.Tk):
                 #     description
                 # )
             elif action == 'upstream':
-                template = load_template(template_name=self.current_profile.get('upstream_template', 'default.j2'),
-                                         profile=self.current_profile_key,
-                                         logger=self.log)
-                if template:
-                    self.upstream.send({
-                        'title': self.current_profile.get('upstream_title', ''),
-                        'body': template.render(**data)
-                    })
+                self.send_upstream(data)
             elif action == 'context-stream':
-                self.context.add(data.get('source','game-stream'), data.get('text'))
+                source = data.get('source','game-stream')
+                self.context.add(source, data.get('text'))
+                self._run_triggers('on_context_update', source=source, text=data.get('text'))
             elif action == 'context':
                 source = data.pop('source','game')
                 self.context.set(source, data)
+                self._run_triggers('on_context_update', source=source, data=data)
             elif action == 'poll':
                 if self.poll:
                     self.poll.on_game_message(data)
@@ -824,6 +820,16 @@ class EventApp(tk.Tk):
             self.log(f"[ИГРА] Некорректный формат: {e}\n{message}")
         except Exception as e:
             self.log(f"[ИГРА] Ошибка обработки сообщения игры: {e}\n{message}")
+
+    def send_upstream(self, data):
+        template = load_template(template_name=self.current_profile.get('upstream_template', 'default.j2'),
+                                 profile=self.current_profile_key,
+                                 logger=self.log)
+        if template:
+            self.upstream.send({
+                'title': self.current_profile.get('upstream_title', ''),
+                'description': template.render(**data)
+            })
 
     def on_context_message(self, source, text):
         """Обрабатывает данные из источников контекста"""
