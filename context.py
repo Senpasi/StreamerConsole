@@ -37,6 +37,41 @@ class Context:
     def clear(self):
         self._data.clear()
 
+    def set_nested(self, key: str, value):
+        """
+        Устанавливает значение по вложенному ключу, например:
+        ctx.set_nested("profiles.soldiers.John.bio", "Brave fighter...")
+        """
+        keys = key.split(".")
+        d = self._data
+        for k in keys[:-1]:
+            if k not in d or not isinstance(d[k], dict):
+                d[k] = {}
+            d = d[k]
+        d[keys[-1]] = value
+        self.log(f"Set nested key: {key}", "debug")
+
+    def get_nested(self, key: str, default=None):
+        """
+        Получает значение по вложенному ключу.
+        """
+        try:
+            d = self._data
+            for k in key.split("."):
+                d = d[k]
+            return d
+        except (KeyError, TypeError):
+            return default
+
+    def has_nested(self, key: str) -> bool:
+        try:
+            d = self._data
+            for k in key.split("."):
+                d = d[k]
+            return True
+        except:
+            return False
+
     def load(self, profile_key):
         """Загружает контекст из файла по ключу профиля"""
         path = os.path.join(CONTEXT_DIR, f"{profile_key}.json")
