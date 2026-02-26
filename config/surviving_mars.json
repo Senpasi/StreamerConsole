@@ -1,0 +1,66 @@
+{
+  "name": "Surviving Mars",
+  "events": [
+    {
+      "id": "Meteor",
+      "name": "Метеорит по курсору",
+      "price": 25
+    },
+    {
+      "id": "DustStorm",
+      "name": "Вызвать Песчаную бурю",
+      "price": 25
+    },
+    {
+      "id": "RefugeeCrisis",
+      "event_id": "StoryBit",
+      "name": "Беженцы",
+      "price": 25,
+      "param": "RefugeeCrisis"
+    },
+    {
+      "id": "GiveMoney",
+      "name": "Дать денег",
+      "param": 50000000000
+    },
+    {
+      "id": "SpawnColonists",
+      "name": "Найм колониста",
+      "price": 25,
+      "before_format": [
+        {
+          "preprocessor": "extract_name",
+          "field_name": "param"
+        }
+      ],
+      "parameters": {
+        "param": {
+          "label": "Имя колониста",
+          "type": "text",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "CaveIn",
+      "name": "Обвал по курсору",
+      "price": 25
+    },
+    {
+      "id": "ColdWave",
+      "name": "Волна холода",
+      "price": 25
+    },
+    {
+      "id": "SpawnPOIs",
+      "name": "Создание точки интереса на глобусе (на выбор стримера)",
+      "price": 25
+    }
+  ],
+  "max_retries": 5,
+  "protocol": "csv",
+  "csv_send_file": "%appdata%\\Surviving Mars\\to_game.csv",
+  "csv_receive_file": "%appdata%\\Surviving Mars\\from_game.csv",
+  "format": "plain",
+  "string_format": "{event_id},{param}"
+}
