@@ -1,0 +1,52 @@
+{
+  "name": "Jagged Alliance 3",
+  "events": [
+    {
+      "id": "SpawnCharacter",
+      "name": "Найм наемника",
+      "price": 25,
+      "before_format": [
+        {
+          "preprocessor": "extract_name",
+          "field_name": "param"
+        }
+      ],
+      "parameters": {
+        "param": {
+          "label": "Имя наемника",
+          "type": "text",
+          "default": ""
+        }
+      }
+    },
+    {
+      "id": "SpawnDefaultEnemy",
+      "event_id": "SpawnEnemy",
+      "name": "Вызвать вражеских наемников (EmeraldCoast)",
+      "price": 25,
+      "param": "EmeraldCoast"
+    },
+    {
+      "id": "AddItemFNFAL",
+      "event_id": "AddItem",
+      "name": "Добавить в инвентарь FN-FAL",
+      "price": 25,
+      "param": "FNFAL",
+      "param_2": 1
+    },
+    {
+      "id": "AddItem_762NATO_Basic",
+      "event_id": "AddItem",
+      "name": "Добавить в инвентарь 7.62 mm NATO Standard",
+      "price": 25,
+      "param": "_762NATO_Basic",
+      "param_2": 500
+    }
+  ],
+  "max_retries": 5,
+  "protocol": "csv",
+  "csv_send_file": "%appdata%\\Jagged Alliance 3\\to_game.csv",
+  "csv_receive_file": "%appdata%\\Jagged Alliance 3\\from_game.csv",
+  "format": "plain",
+  "string_format": "{event_id},{param},{param_2}"
+}
