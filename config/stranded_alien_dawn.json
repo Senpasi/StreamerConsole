@@ -1,0 +1,43 @@
+{
+  "name": "Stranded Alien Dawn",
+  "events": [
+    {
+      "id": "MeteorRain_Start",
+      "event_id": "StoryBit",
+      "name": "Метеориты",
+      "price": 25,
+      "param": "MeteorRain_Start"
+    },
+    {
+      "id": "TradingShip_TradeShip",
+      "event_id": "StoryBit",
+      "name": "Торговый корабль",
+      "price": 25,
+      "param": "TradingShip_TradeShip"
+    },
+    {
+      "id": "SpawnCharacter",
+      "name": "Найм колониста",
+      "price": 25,
+      "before_format": [
+        {
+          "preprocessor": "extract_name",
+          "field_name": "param"
+        }
+      ],
+      "parameters": {
+        "param": {
+          "label": "Имя колониста",
+          "type": "text",
+          "default": ""
+        }
+      }
+    }
+  ],
+  "max_retries": 5,
+  "protocol": "csv",
+  "csv_send_file": "%appdata%\\Stranded - Alien Dawn\\to_game.csv",
+  "csv_receive_file": "%appdata%\\Stranded - Alien Dawn\\from_game.csv",
+  "format": "plain",
+  "string_format": "{event_id},{param}"
+}
