@@ -906,10 +906,12 @@ class EventApp(tk.Tk):
                 import traceback
                 self.log(f"[ERROR] Ошибка при выполнении триггера {trigger.get('name', '')}: {e}\nTraceback: {traceback.format_exc()}")
 
-    def get_openai_client(self):
+    def get_openai_client(self, connection_name=None):
+        if connection_name is None:
+            connection_name = 'openai'
         if self.openai_client:
             return self.openai_client
-        if openai_config := self.config_data.get('openai'):
+        if openai_config := self.config_data.get(connection_name):
             self.openai_client = openai.OpenAI(**openai_config)
             return self.openai_client
         return None
