@@ -903,7 +903,8 @@ class EventApp(tk.Tk):
                 action = trigger.get('action')
                 trigger_obj.execute_action(action, kwargs)
             except Exception as e:
-                self.log(f"[ERROR] Ошибка при выполнении триггера {trigger.get('name', '')}: {e}")
+                import traceback
+                self.log(f"[ERROR] Ошибка при выполнении триггера {trigger.get('name', '')}: {e}\nTraceback: {traceback.format_exc()}")
 
     def get_openai_client(self):
         if self.openai_client:
