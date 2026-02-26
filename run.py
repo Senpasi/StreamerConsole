@@ -562,9 +562,11 @@ class EventApp(tk.Tk):
         send_thread.daemon = True
         send_thread.start()
 
-    def send_event(self, event_id, donation=None):
+    def send_event(self, event_id, donation=None, data=None, dont_ask=False):
         try:
             event_data = self.current_profile.get('additional_data', {})
+            if data:
+                event_data.update(data)
             if donation:
                 event_data['donation'] = donation
 
@@ -576,7 +578,9 @@ class EventApp(tk.Tk):
             for before_format in event_data.pop('before_format', []):
                 self.do_before_format(before_format, event_id, event_data)
 
-            if parameters := event_data.pop('parameters', None):
+            parameters = event_data.pop('parameters', None)
+
+            if parameters and not dont_ask:
                 def on_submit(values):
                     if values is None:
                         self.log(f"Вызов события {event_id} отменён.")
