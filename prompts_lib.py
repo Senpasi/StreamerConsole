@@ -16,6 +16,11 @@ class PromptsLib:
     def __init__(self):
         pass
 
+    def has_prompt(self, prompt_name):
+        if not prompt_name:
+            return False
+        return os.path.exists(os.path.join(PROMPTS_DIR, prompt_name))
+
     def get_prompt(self, prompt_name):
         if not prompt_name:
             return ""
@@ -26,12 +31,12 @@ class PromptsLib:
         else:
             return ""
 
-    def get_profile(self, profile_name):
+    def get_profile(self, profile_name, default=None):
         if not profile_name:
-            return None
+            return default
         path = os.path.join(PROMPTS_DIR, profile_name)
         if not os.path.exists(path):
-            return None
+            return default
 
         if profile_name.endswith((".yaml", ".yml")):
             with open(path, "r", encoding="utf-8") as f:
