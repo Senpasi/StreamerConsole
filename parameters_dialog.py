@@ -139,7 +139,7 @@ class ParametersDialog:
 
             if param_type == "checkbox":
                 var = tk.BooleanVar(value=bool(value))
-                entry = tk.Checkbutton(frame, variable=var)
+                entry = ttk.Checkbutton(frame, variable=var)
                 entry.var = var
             elif param_type == "number":
                 var = tk.StringVar(value=str(value) if value != "" else "")
