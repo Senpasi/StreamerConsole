@@ -127,12 +127,13 @@ class ParametersDialog:
         # Фрейм для полей
         frame = tk.Frame(self.window)
         frame.pack(padx=20, pady=20, fill="both", expand=True)
+        frame.grid_columnconfigure(1, weight=1)
 
         # Создаём поля
         row = 0
         for i, (key, opts) in enumerate(self.parameters.items()):
             label_text = opts.get("label", key.replace("_", " ").title())
-            tk.Label(frame, text=label_text).grid(row=i, column=0, sticky="w", pady=5)
+            tk.Label(frame, text=label_text).grid(row=row, column=0, sticky="w", pady=5)
 
             param_type = opts.get("type", "text").lower()
             default = opts.get("default", "")
@@ -146,6 +147,7 @@ class ParametersDialog:
                 var = tk.BooleanVar(value=bool(value))
                 entry = ttk.Checkbutton(frame, variable=var)
                 entry.var = var
+
             elif param_type == "number":
                 var = tk.StringVar(value=str(value) if value != "" else "")
                 entry = tk.Entry(frame, textvariable=var)
@@ -170,8 +172,10 @@ class ParametersDialog:
 
             elif param_type == "textarea":
                 text_frame = tk.Frame(frame)
-                text_frame.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
-                text_widget = tk.Text(text_frame, height=opts.get("height", 5), width=40)
+                text_frame.grid(row=row, column=1, padx=(10, 0), pady=5, sticky="ew")
+                height = opts.get("height", 5)
+                # row += height-1
+                text_widget = tk.Text(text_frame, height=height, width=40)
                 scrollbar = ttk.Scrollbar(text_frame, orient="vertical", command=text_widget.yview)
                 text_widget.configure(yscrollcommand=scrollbar.set)
 
@@ -187,21 +191,23 @@ class ParametersDialog:
             elif param_type == "code":
                 # Используем ChlorophyllText
                 text_frame = tk.Frame(frame)
-                text_frame.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
-                frame.grid_columnconfigure(0, weight=1)
+                text_frame.grid(row=row, column=1, padx=(10, 0), pady=5, sticky="ew")
 
                 lexer = opts.get("lexer", "text")  # например: "python", "sql", "json"
                 font_name = opts.get("font", "Consolas")
                 font_size = opts.get("font_size", 10)
+                height = opts.get("height", 5)
+                # row += height-1
 
                 code_widget = CodeView(
                     text_frame,
                     lexer=get_lexer_by_name(lexer),
                     color_scheme="dracula",
-                    font="Consolas 11",
+                    font=f"{font_name} {font_size}",
                     default_context_menu=True,
                     undo=True
                 )
+                code_widget.configure(height=height)
                 code_widget.pack(fill="both", expand=True)
 
                 if value:
@@ -209,7 +215,7 @@ class ParametersDialog:
 
                 entry = code_widget
                 entry.widget_type = "code"
-                self.entries[key] = entry
+                # self.entries[key] = entry
 
             else:  # text
                 var = tk.StringVar(value=str(value) if value is not None else "")
@@ -217,11 +223,10 @@ class ParametersDialog:
                 entry.var = var
                 self._bind_enter_key(entry, on_enter, key)
 
-            if param_type != "textarea":
-                entry.grid(row=i, column=1, padx=(10, 0), pady=5, sticky="ew")
+            if param_type != "textarea" and  param_type != "code":
+                entry.grid(row=row, column=1, padx=(10, 0), pady=5, sticky="ew")
             self.entries[key] = entry
-
-        frame.grid_columnconfigure(1, weight=1)
+            row += 1
 
         btn_frame = tk.Frame(self.window)
         btn_frame.pack(pady=(0, 20))
