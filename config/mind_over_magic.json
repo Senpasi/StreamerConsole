@@ -1,11 +1,10 @@
 {
     "name": "Mind over Magic",
-    "protocol": "mind_over_magic",
     "events": [
         {
-            "id": "AddName",
-            "name": "Добавь имя",
-            "description": "Добавляет в лист ожидания. Имя получит один из призываемых студентов.",
+            "id": "spawn_student",
+            "name": "Вызвать студента",
+            "description": "Призыв студента",
             "price": 250.0,
             "before_format": [
                 {
@@ -18,50 +17,271 @@
                     "label": "Имя студента",
                     "type": "text",
                     "default": ""
-                },
-                "has_been_used": {
-                    "label": "has_been_used",
-                    "type": "checkbox"
-                },
-                "chatter_type": {
-                    "label": "Тип",
-                    "type": "select",
-                    "options": ["Viewer","Subscriber","VIP"],
-                    "only_options": true
                 }
             }
         },
         {
-            "id": "PollStatus",
-            "name": "Передать статус опроса",
-            "price": 1.0
-        },
-        {
-            "id": "CompletePoll",
-            "name": "Запустить событие",
-            "description": "Имитация завершения голосования",
+            "id": "RainStormShort",
+            "name": "Запустить событие Гроза",
+            "event_id": "custom_event",
+            "custom_event": "RainStormShort",
             "price": 150.0
         },
         {
-            "id": "console_poll",
-            "name": "Тестовый опрос для отладки интерфейса",
-            "price": 1.0,
-            "console_events": [
-                {
-                    "action": "new_poll",
-                    "type": "SimpleChosePool",
-                    "title": "Тестовый опрос для отладки интерфейса",
-                    "choices": ["Да", "Нет"]
-                }
-            ]
+            "id": "RainStorm_HardStormMedLong",
+            "name": "Запустить событие Шторм средней продолжительности",
+            "event_id": "custom_event",
+            "custom_event": "RainStorm_HardStormMedLong",
+            "price": 150.0
+        },
+        {
+            "id": "LightningStormLong",
+            "name": "Запустить событие Шторм большой продолжительности",
+            "event_id": "custom_event",
+            "custom_event": "LightningStormLong",
+            "price": 150.0
+        },
+        {
+            "id": "GoldenBerries",
+            "name": "Запустить событие Золотые ягоды",
+            "event_id": "custom_event",
+            "custom_event": "GoldenBerries",
+            "price": 150.0
+        },
+        {
+            "id": "BreathStealer1",
+            "name": "Запустить событие Похитители дыхания",
+            "event_id": "custom_event",
+            "custom_event": "BreathStealer1",
+            "price": 150.0
+        },
+        {
+            "id": "BreathStealer1_MoreBattles",
+            "name": "Запустить событие Похитители дыхания (больше боев)",
+            "event_id": "custom_event",
+            "custom_event": "BreathStealer1_MoreBattles",
+            "price": 150.0
+        },
+        {
+            "id": "CroaMigration",
+            "name": "Запустить событие Миграция Кроа",
+            "event_id": "custom_event",
+            "custom_event": "CroaMigration",
+            "price": 150.0
+        },
+        {
+            "id": "MaliceCrystalArrival_3",
+            "name": "Запустить событие Злобный кристал",
+            "event_id": "custom_event",
+            "custom_event": "MaliceCrystalArrival_3",
+            "price": 150.0
+        },
+        {
+            "id": "StudentArrival_1",
+            "name": "Запустить событие Беглецы",
+            "event_id": "custom_event",
+            "custom_event": "StudentArrival_1",
+            "price": 150.0
+        },
+        {
+            "id": "HumanBoonEvent",
+            "name": "Запустить событие Час Человека",
+            "event_id": "custom_event",
+            "custom_event": "HumanBoonEvent",
+            "price": 150.0
+        },
+        {
+            "id": "HumanBaneEvent",
+            "name": "Запустить событие Проклятие человека",
+            "event_id": "custom_event",
+            "custom_event": "HumanBaneEvent",
+            "price": 150.0
+        },
+        {
+            "id": "RavenCultBoonEvents",
+            "name": "Запустить событие Час Культа Ворона",
+            "event_id": "custom_event",
+            "custom_event": "RavenCultBoonEvents",
+            "price": 150.0
+        },
+        {
+            "id": "RavenCultBaneEvent",
+            "name": "Запустить событие Проклятие Культа Ворона",
+            "event_id": "custom_event",
+            "custom_event": "RavenCultBaneEvent",
+            "price": 150.0
+        },
+        {
+            "id": "VivifiedBoonEvents",
+            "name": "Запустить событие Час Оживленных",
+            "event_id": "custom_event",
+            "custom_event": "VivifiedBoonEvents",
+            "price": 150.0
+        },
+        {
+            "id": "VivifiedBaneEvent",
+            "name": "Запустить событие Проклятие Оживленных",
+            "event_id": "custom_event",
+            "custom_event": "VivifiedBaneEvent",
+            "price": 150.0
+        },
+        {
+            "id": "WolfkinBoonEvent",
+            "name": "Запустить событие Час Волков",
+            "event_id": "custom_event",
+            "custom_event": "WolfkinBoonEvent",
+            "price": 150.0
+        },
+        {
+            "id": "WolfkinBaneEvent",
+            "name": "Запустить событие Проклятие Волков",
+            "event_id": "custom_event",
+            "custom_event": "WolfkinBaneEvent",
+            "price": 150.0
+        },
+        {
+            "id": "ShatteredBoonEvent",
+            "name": "Запустить событие Час Расколотых",
+            "event_id": "custom_event",
+            "custom_event": "ShatteredBoonEvent",
+            "price": 150.0
+        },
+        {
+            "id": "ShatteredBaneEvent",
+            "name": "Запустить событие Проклятие Расколотых",
+            "event_id": "custom_event",
+            "custom_event": "ShatteredBaneEvent",
+            "price": 150.0
+        },
+        {
+            "id": "TorchSnuffer",
+            "name": "Запустить событие Поглотители факелов",
+            "event_id": "custom_event",
+            "custom_event": "TorchSnuffer",
+            "price": 150.0
+        },
+        {
+            "id": "TorchSnuffer_Tier10",
+            "name": "Запустить событие Поглотители факелов (Тир 10)",
+            "event_id": "custom_event",
+            "custom_event": "TorchSnuffer_Tier10",
+            "price": 150.0
+        },
+        {
+            "id": "ChestSmasher",
+            "name": "Запустить событие Крушитель сундуков",
+            "event_id": "custom_event",
+            "custom_event": "ChestSmasher",
+            "price": 150.0
+        },
+        {
+            "id": "ChestSmasher_Tier10",
+            "name": "Запустить событие Крушитель сундуков (Тир 10)",
+            "event_id": "custom_event",
+            "custom_event": "ChestSmasher_Tier10",
+            "price": 150.0
+        },
+        {
+            "id": "MessyMeddler",
+            "name": "Запустить событие Грязеслизь",
+            "event_id": "custom_event",
+            "custom_event": "MessyMeddler",
+            "price": 150.0
+        },
+        {
+            "id": "MessyMeddler_Tier10",
+            "name": "Запустить событие Грязеслизь (Тир 10)",
+            "event_id": "custom_event",
+            "custom_event": "MessyMeddler_Tier10",
+            "price": 150.0
+        },
+        {
+            "id": "InvasionEvent_1",
+            "name": "Запустить событие Вторжение",
+            "event_id": "custom_event",
+            "custom_event": "InvasionEvent_1",
+            "price": 150.0
+        },
+        {
+            "id": "InvasionEvent_10",
+            "name": "Запустить событие Вторжение (Тир 10)",
+            "event_id": "custom_event",
+            "custom_event": "InvasionEvent_10",
+            "price": 150.0
+        },
+        {
+            "id": "Reprieve_Event",
+            "name": "Запустить событие Reprieve_Event",
+            "event_id": "custom_event",
+            "custom_event": "Reprieve_Event",
+            "price": 150.0
+        },
+        {
+            "id": "TotemEventTier1",
+            "name": "Запустить событие Тотем в подшколье",
+            "event_id": "custom_event",
+            "custom_event": "TotemEventTier1",
+            "price": 150.0
+        },
+        {
+            "id": "HeatWave",
+            "name": "Запустить событие Тепловая волна",
+            "event_id": "custom_event",
+            "custom_event": "HeatWave",
+            "price": 150.0
+        },
+        {
+            "id": "ColdSnap",
+            "name": "Запустить событие Похолодание",
+            "event_id": "custom_event",
+            "custom_event": "ColdSnap",
+            "price": 150.0
+        },
+        {
+            "id": "FungalBloom",
+            "name": "Запустить событие Грибковое цветение",
+            "event_id": "custom_event",
+            "custom_event": "FungalBloom",
+            "price": 150.0
+        },
+        {
+            "id": "HighStink",
+            "name": "Запустить событие Сильная вонь",
+            "event_id": "custom_event",
+            "custom_event": "HighStink",
+            "price": 150.0
+        },
+        {
+            "id": "HorrorCulture",
+            "name": "Запустить событие Ужаскультура",
+            "event_id": "custom_event",
+            "custom_event": "HorrorCulture",
+            "price": 150.0
+        },
+        {
+            "id": "Wasting_Short",
+            "name": "Запустить событие Опустошение",
+            "event_id": "custom_event",
+            "custom_event": "Wasting_Short",
+            "price": 150.0
+        },
+        {
+            "id": "Gloom",
+            "name": "Запустить событие Мрак",
+            "event_id": "custom_event",
+            "custom_event": "Gloom",
+            "price": 150.0
         }
     ],
     "autostart_values": [
-        "AddName",
-        "CompletePoll"
+        "AddName"
     ],
-    "format": "json",
-    "format_receive": "json",
+    "pipe_path": "\\\\.\\pipe\\game-event-pipe",
+    "pipe_path_receive": "\\\\.\\pipe\\game-event-pipe-response",
+    "buffer_size": 65536,
+    "max_retries": 5,
+    "format": "yaml",
+    "format_receive": "yaml",
     "upstream_map": {
         "default": {
             "title": "{{ title }}",
