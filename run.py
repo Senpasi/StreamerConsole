@@ -177,8 +177,20 @@ class EventApp(tk.Tk):
         log_frame.grid_rowconfigure(0, weight=1)
         log_frame.grid_columnconfigure(0, weight=1)
 
-        self.log_text = tk.Text(log_frame, state='disabled', height=10, bg="black", fg="white", font=("Consolas", 10))
+        self.log_text = tk.Text(log_frame, state='disabled', height=10, bg="black", fg="white", font=("Consolas", 10), exportselection=True)
         self.log_text.grid(row=0, column=0, sticky="nsew")
+        self.log_text.bind("<Key>", lambda e: "break")
+        self.log_text.bind("<Button-3>", self.show_log_menu)
+        self.log_text.bind("<Control-c>", lambda e: self.copy_selection())
+        self.log_text.bind("<Control-a>", lambda e: self.select_all())
+        self.log_text.bind("<Control-s>", lambda e: self.save_log_as())
+
+        self.copy_menu = tk.Menu(self, tearoff=0)
+        self.copy_menu.add_command(label="Копировать", command=self.copy_selection)
+        self.copy_menu.add_command(label="Выделить всё", command=self.select_all)
+        self.copy_menu.add_command(label="Очистить", command=self.clear_log)
+        self.copy_menu.add_separator()
+        self.copy_menu.add_command(label="Сохранить как...", command=self.save_log_as)
 
         log_scroll = ttk.Scrollbar(log_frame, orient=tk.VERTICAL, command=self.log_text.yview)
         log_scroll.grid(row=0, column=1, sticky="ns")
@@ -346,7 +358,52 @@ class EventApp(tk.Tk):
         timestamp = datetime.now().strftime("%H:%M:%S")
         self.log_text.insert(tk.END, f"[{timestamp}] {message}\n")
         self.log_text.see(tk.END)  # Автопрокрутка вниз
-        self.log_text.config(state='disabled')
+        # self.log_text.config(state='disabled')
+
+    def show_log_menu(self, event):
+        # if self.log_text.tag_ranges("sel"):
+        self.copy_menu.tk_popup(event.x_root, event.y_root)
+
+    def copy_selection(self):
+        try:
+            selected_text = self.log_text.get("sel.first", "sel.last")
+            self.clipboard_clear()
+            self.clipboard_append(selected_text)
+        except tk.TclError:
+            pass
+
+    def select_all(self, event=None):
+        """Выделить весь текст в log_text"""
+        self.log_text.tag_add("sel", "1.0", "end")
+        return "break"
+
+    def save_log_as(self, event=None):
+        """Сохранить содержимое лога в файл"""
+        from tkinter import filedialog
+        content = self.log_text.get("1.0", "end-1c")  # end-1c чтобы убрать последний \n
+        if not content:
+            return
+
+        file_path = filedialog.asksaveasfilename(
+            title="Сохранить лог как...",
+            defaultextension=".log",
+            filetypes=[
+                ("Log files", "*.log"),
+                ("Text files", "*.txt"),
+                ("All files", "*.*")
+            ]
+        )
+        if file_path:
+            try:
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+            except Exception as e:
+                pass
+
+    def clear_log(self):
+        with self.log_queue.mutex:
+            self.log_queue.queue.clear()
+            self.log_text.delete("1.0", tk.END)
 
     def log(self, message, level="info"):
         """Потокобезопасный лог — помещает сообщение в очередь"""
