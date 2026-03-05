@@ -1,3 +1,4 @@
+import random
 import tkinter as tk
 from tkinter import ttk
 import re
@@ -164,7 +165,32 @@ class ParametersDialog:
                     values = [str(item) for item in raw_options]
                 else:
                     values = []
-                var = tk.StringVar(value=str(value) if str(value) in values else (values[0] if values else ""))
+
+                weights_source = opts.get("weights", None)
+                weights = None
+                if weights_source is not None:
+                    if isinstance(weights_source, str):
+                        raw_weights = get_nested_value(context, weights_source, [])
+                    else:
+                        raw_weights = weights_source
+                    if isinstance(raw_weights, (list, tuple)) and len(raw_weights) == len(values):
+                        try:
+                            weights = [float(w) for w in raw_weights]
+                        except (ValueError, TypeError):
+                            weights = None
+
+                if value != "" and value is not None:
+                    selected_value = str(value)
+                else:
+                    if opts.get("default_random", False) and values:
+                        if weights:
+                            selected_value = random.choices(values, weights=weights)[0]
+                        else:
+                            selected_value = random.choice(values)
+                    else:
+                        selected_value = values[0] if values else ""
+
+                var = tk.StringVar(value=selected_value)
                 only_options = opts.get("only_options", False)
                 entry = ttk.Combobox(frame, textvariable=var, values=values, state="readonly" if only_options else "normal")
                 entry.var = var
