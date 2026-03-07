@@ -5,6 +5,7 @@ import threading
 import time
 from datetime import datetime
 import os
+import json
 from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, CONTEXT_DIR, backup_config, save_config
 import logging
 from logs_handler import QueueHandler
@@ -198,6 +199,7 @@ class EventApp(tk.Tk):
         self.log_text.configure(yscrollcommand=log_scroll.set)
 
         self.log("Приложение запущено.")
+        self.log_app_version()
 
         self.context = Context()
         self.context.load(self.current_profile_key)
@@ -233,6 +235,26 @@ class EventApp(tk.Tk):
         # self.context_ui.start_all()
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
         self.after(100, self.check_log_queue)  # Запускаем вывод логов каждые 100 мс
+
+    def log_app_version(self) -> str:
+        """Читает версию из файла version"""
+        import ctypes
+        import sys
+
+        version = "vUnknown"
+        exe_path = getattr(sys, 'frozen', False) and sys.executable or __file__
+        exe_path = os.path.abspath(exe_path)
+        if os.path.splitext(exe_path)[1].lower() == '.exe':
+            try:
+                import win32api
+                info = win32api.GetFileVersionInfo(exe_path, '\\')
+                ms = info['FileVersionMS']
+                ls = info['FileVersionLS']
+                version = f"{ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"
+            except Exception as e:
+                self.log(e,'warning')
+                pass
+        self.log(f"StreamerConsole {version}")
 
     def reload_profiles(self):
         """Перезагружает все профили из папки config/"""
