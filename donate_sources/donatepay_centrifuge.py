@@ -27,6 +27,7 @@ class DonatePayCentrifuge(DonationSource):
         self.donations_buffer = []
         self.buffer_lock = threading.Lock()
         self.thread = None
+        self.processed_donation_ids = set()
 
     async def get_token(self) -> str:
         """Получение токена подключения к Centrifugo через HTTP"""
@@ -68,12 +69,23 @@ class DonatePayCentrifuge(DonationSource):
 
     async def _buffer_donation(self, donation):
         """Потокобезопасное добавление доната в буфер"""
+        donation_id = str(donation.get('id', ''))
+
+        if donation_id in self.processed_donation_ids:
+            self.log(f"Пропущен повторный донат ID: {donation_id}", "debug")
+            return
+
         data = self.format_donation(donation)
         with self.buffer_lock:
             self.donations_buffer.append(data)
+            self.processed_donation_ids.add(donation_id)
+
+        self.log(f"Донат добавлен в буфер: ID={donation_id}, сумма={data['sum']}", "debug")
 
     async def connect(self):
         """Запуск асинхронного WebSocket-соединения"""
+        self.processed_donation_ids.clear()
+
         if not self.user_id:
             self.user_id = await self.get_user_id()
             self.channel = f"$public:{self.user_id}" if self.user_id else None
