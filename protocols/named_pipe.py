@@ -138,7 +138,7 @@ class PipeReceiver(BaseReceiver):
                         self.log(f"Ошибка подключения: {e}")
                         continue
 
-                self.log("Клиент (C++) подключён.")
+                self.log("Клиент (C++) подключён.", "debug")
 
                 # Цикл чтения
                 while self.running:
@@ -155,7 +155,7 @@ class PipeReceiver(BaseReceiver):
                             break
                     except pywintypes.error as e:
                         if e.args[0] in (109, 232):  # PIPE_BROKEN, ERROR_NO_DATA
-                            self.log("Клиент отключился.")
+                            self.log("Клиент отключился.", "debug")
                         else:
                             self.log(f"Ошибка чтения: {e}")
                         break
