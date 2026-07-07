@@ -1,0 +1,16 @@
+{
+    "FileVersion": "0.0.1.6",
+    "ProductVersion": "0.0.1.6",
+    "FileFlagsMask": "0x3f",
+    "FileFlags": "0x0",
+    "FileOS": "0x40004",
+    "FileType": "0x1",
+    "FileSubtype": "0x0",
+    "FileDate": "00000000.00000000",
+    "CompanyName": "Kirill Stepaniuk",
+    "FileDescription": "Universal Streamer Console",
+    "InternalName": "StreamerConsole",
+    "LegalCopyright": "\u00a9 Kirill Stepaniuk",
+    "OriginalFilename": "StreamerConsole.exe",
+    "ProductName": "StreamerConsole"
+}
