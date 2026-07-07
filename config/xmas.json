@@ -14,7 +14,29 @@
     {
       "id": "gift_bomb",
       "name": "Сбросить подарки с неба",
-      "price": 75
+      "price": 75,
+      "parameters": {
+        "test_1": {
+          "label": "Строка",
+          "type": "text",
+          "default": ""
+        },
+        "test_2": {
+          "label": "Строка 2",
+          "type": "text",
+          "default": ""
+        },
+        "test3": {
+          "label": "checkbox",
+          "type": "checkbox",
+          "default": false
+        },
+        "test4": {
+          "label": "Код",
+          "type": "textarea",
+          "default": ""
+        }
+      }
     }
   ],
   "pipe_path": "\\\\.\\pipe\\game-event-pipe",

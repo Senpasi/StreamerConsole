@@ -100,6 +100,11 @@
             "price": 501.0
         },
         {
+            "id": "reinforcement_civilian_watcher",
+            "name": "Наблюдатель (гражданский)",
+            "price": 703.0
+        },
+        {
             "id": "reinforcement_xcom_council_salv_x3",
             "name": "Спасатели Совета x3 (xcom)",
             "price": 999.0
@@ -140,6 +145,19 @@
             "price": 1997.0
         },
         {
+            "id": "resurrect_aliens",
+            "event_id": "resurrect_faction",
+            "name": "Воскрешение противника",
+            "price": 1998.0
+        },
+        {
+            "id": "resurrect_player_units",
+            "event_id": "resurrect_faction",
+            "faction": "player",
+            "name": "Воскрешение юнитов игрока",
+            "price": 1999.0
+        },
+        {
             "id": "reinforcement_alien_battleship",
             "name": "Летающий ОЙ! (десант мутонов, противник)",
             "price": 5000.0
@@ -162,16 +180,19 @@
     "triggers": [
         {
             "type" : "on_context_update",
+            "enabled": false,
             "class": "soldier_profile_generator",
-            "config": {
-                "condition": { "source": "xcom", "has_soldiers": true}
-            }
+            "condition": "{{ data.soldiers | length > 0 }}",
+            "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF",
+            "profile": "soldier_profile.yml"
         },
         {
-            "type": "on_game_action",
-            "class": "openai_message",
-            "actions": ["context","context-stream"],
-            "prompt": "XComSoldierTalks"
+            "type": "on_context_update",
+            "enabled": false,
+            "class": "soldier_reaction_generator",
+            "model": "yandex/YandexGPT-5-Lite-8B-instruct-GGUF",
+            "system_prompt": "reaction_system.j2",
+            "user_prompt": "reaction_user.j2"
         }
     ],
     "pipe_path": "\\\\.\\pipe\\game-event-pipe",

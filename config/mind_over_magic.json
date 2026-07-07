@@ -21,6 +21,27 @@
             }
         },
         {
+            "id": "spawn_student_3",
+            "event_id": "spawn_student",
+            "name": "Вызвать студента (3 тир)",
+            "description": "Призыв студента",
+            "price": 250.0,
+            "before_format": [
+                {
+                    "preprocessor": "extract_name",
+                    "field_name": "user_name"
+                }
+            ],
+            "parameters": {
+                "user_name": {
+                    "label": "Имя студента",
+                    "type": "text",
+                    "default": ""
+                }
+            },
+            "wand_tier": 2
+        },
+        {
             "id": "RainStormShort",
             "name": "Запустить событие Гроза",
             "event_id": "custom_event",
