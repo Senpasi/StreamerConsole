@@ -72,7 +72,7 @@ class DonatePayCentrifuge(DonationSource):
         donation_id = str(donation.get('id', ''))
 
         if donation_id in self.processed_donation_ids:
-            self.log(f"Пропущен повторный донат ID: {donation_id}", "debug")
+            self.log(_("Пропущен повторный донат ID: {}").format(donation_id), "debug")
             return
 
         data = self.format_donation(donation)
@@ -80,7 +80,7 @@ class DonatePayCentrifuge(DonationSource):
             self.donations_buffer.append(data)
             self.processed_donation_ids.add(donation_id)
 
-        self.log(f"Донат добавлен в буфер: ID={donation_id}, сумма={data['sum']}", "debug")
+        self.log(_("Донат добавлен в буфер: ID={}, сумма={}").format(donation_id, data['sum']), "debug")
 
     async def connect(self):
         """Запуск асинхронного WebSocket-соединения"""
@@ -92,7 +92,7 @@ class DonatePayCentrifuge(DonationSource):
             # self.log(f"Получен идентификатор канала {self.channel}", "debug")
 
         self.token = await self.get_token()
-        self.log(f"Токен Centrifugo получен, подключаемся к {self.ws_url}...")
+        self.log(_("Токен Centrifugo получен, подключаемся к {}...").format(self.ws_url))
 
         self.running = True
         try:
@@ -114,7 +114,7 @@ class DonatePayCentrifuge(DonationSource):
                         break
                     await self._on_message(message)
         except Exception as e:
-            self.log(f"Ошибка при подключении: {self.clean_log(e)}")
+            self.log(_("Ошибка при подключении: {}").format(self.clean_log(e)))
         finally:
             self.websocket = None
             self.running = False
@@ -139,7 +139,7 @@ class DonatePayCentrifuge(DonationSource):
         try:
             reply = json.loads(message)
         except json.JSONDecodeError:
-            self.log(f"Ошибка парсинга JSON: {message}")
+            self.log(_("Ошибка парсинга JSON: {}").format(message))
             return
 
         if "id" in reply:
@@ -150,7 +150,7 @@ class DonatePayCentrifuge(DonationSource):
     async def _handle_reply(self, reply):
         """Обработка ответа на команду"""
         if "error" in reply:
-            self.log(f"Ошибка: {reply['error']}")
+            self.log(_("Ошибка: {}").format(reply['error']))
             return
 
         result = reply["result"]
@@ -160,16 +160,15 @@ class DonatePayCentrifuge(DonationSource):
         if reply["id"] == 1:
             self.client_id = result.get("client")
             self.token_expire = time.time() + result.get("ttl", 21600)
-            # self.log(f"Подключено! client_id: {self.client_id}")
             await self._subscribe()
         elif reply["id"] == 2:
             pass
         else:
-            self.log(f"Получен ответ на команду {method}: {result}")
+            self.log(_("Получен ответ на команду {}: {}").format(method, result))
 
     async def _subscribe(self):
         """Подписка на канал"""
-        self.log(f"Подписка на канал: {self.channel}")
+        self.log(_("Подписка на канал: {}").format(self.channel))
         self.token = await self.get_channel_token()
         await self._send({
             "method": 1,  # SUBSCRIBE
@@ -186,13 +185,13 @@ class DonatePayCentrifuge(DonationSource):
         if push_type == 0:  # PUBLICATION
             channel = data.get("channel")
             payload = data.get("data", {}).get("data", {}).get("notification", {})
-            self.log(f"[PUBLICATION] Канал: {channel} | Данные: {payload}")
+            self.log(_("[PUBLICATION] Канал: {} | Данные: {}").format(channel, payload))
             await self._buffer_donation(payload)
         elif push_type == 4:  # MESSAGE (для personal messages)
             payload = data.get("data", {})
-            self.log(f"[MESSAGE] Личное сообщение: {payload}")
+            self.log(_("[MESSAGE] Личное сообщение: {}").format(payload))
         else:
-            self.log(f"Неизвестный push: {reply}")
+            self.log(_("Неизвестный push: {}").format(reply))
 
     def start(self):
         """Запуск фонового соединения"""
@@ -223,7 +222,7 @@ class DonatePayCentrifuge(DonationSource):
                 # Иначе запускаем
                 asyncio.run(self.stop_async())
         except Exception as e:
-            self.log(f"Ошибка при остановке: {self.clean_log(e)}")
+            self.log(_("Ошибка при остановке: {}").format(self.clean_log(e)))
         self.running = False
 
     def format_donation(self, data):
@@ -232,7 +231,7 @@ class DonatePayCentrifuge(DonationSource):
             'id': str(data.get('id', '')),
             'sum': float(data.get('vars',{}).get('sum')),
             'message': data.get('vars',{}).get('comment', ''),
-            'username': data.get('vars',{}).get('name', 'Аноним'),
+            'username': data.get('vars',{}).get('name', _('Аноним')),
         }
 
     def get_new_donations(self):

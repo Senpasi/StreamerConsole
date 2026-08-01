@@ -30,7 +30,7 @@ class BaseTrigger:
             return rendered.lower() in ("true", "1", "yes", "on")
 
         except Exception as e:
-            self.log(f"Error evaluating condition: {e}", "error")
+            self.log(_("Error evaluating condition: {}").format(e), "error")
             return False
 
     # def _generate_static_content(

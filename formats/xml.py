@@ -35,7 +35,7 @@ def parse_message(message, options=None):
     try:
         root = ET.fromstring(message.strip())
     except ET.ParseError as e:
-        raise ValueError(f"Invalid XML: {e}")
+        raise ValueError(_("Не корректный XML: {}").format(e))
 
     result = {}
 

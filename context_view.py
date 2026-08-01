@@ -9,7 +9,7 @@ class ContextView:
         self.parent = parent
         self.logger = logger
         self._context_window = tk.Toplevel(self.parent)
-        self._context_window.title("Контекст")
+        self._context_window.title(_("Контекст"))
         self._context_window.geometry("800x500")
         self._context_window.transient(self.parent)
         self._context_window.grab_set()
@@ -23,7 +23,7 @@ class ContextView:
         left_frame = ttk.Frame(split_frame)
         split_frame.add(left_frame, weight=1)
 
-        ttk.Label(left_frame, text="Ключи контекста", font=("Helvetica", 10, "bold")).pack(anchor="nw", pady=(0, 5))
+        ttk.Label(left_frame, text=_("Ключи контекста"), font=("Helvetica", 10, "bold")).pack(anchor="nw", pady=(0, 5))
 
         listbox_frame = ttk.Frame(left_frame)
         listbox_frame.pack(fill=tk.BOTH, expand=True)
@@ -45,7 +45,7 @@ class ContextView:
         right_frame = ttk.Frame(split_frame)
         split_frame.add(right_frame, weight=3)
 
-        ttk.Label(right_frame, text="Значение", font=("Helvetica", 10, "bold")).pack(anchor="nw", pady=(0, 5))
+        ttk.Label(right_frame, text=_("Значение"), font=("Helvetica", 10, "bold")).pack(anchor="nw", pady=(0, 5))
 
         self.context_value_text = tk.Text(right_frame, wrap=tk.WORD, state='disabled', font=("Consolas", 9))
         self.context_value_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -58,16 +58,16 @@ class ContextView:
         button_frame = ttk.Frame(self._context_window)
         button_frame.pack(side=tk.BOTTOM, fill=tk.X, padx=5, pady=5)
 
-        btn_refresh = ttk.Button(button_frame, text="Обновить", command=self.update_context_listbox)
+        btn_refresh = ttk.Button(button_frame, text=_("Обновить"), command=self.update_context_listbox)
         btn_refresh.pack(side=tk.LEFT, padx=(0, 5))
 
-        btn_save = ttk.Button(button_frame, text="Сохранить как...", command=self._save_context_to_file)
+        btn_save = ttk.Button(button_frame, text=_("Сохранить как..."), command=self._save_context_to_file)
         btn_save.pack(side=tk.LEFT, padx=(0, 5))
 
-        btn_load = ttk.Button(button_frame, text="Загрузить", command=self._load_context_from_file)
+        btn_load = ttk.Button(button_frame, text=_("Загрузить"), command=self._load_context_from_file)
         btn_load.pack(side=tk.LEFT, padx=(0, 5))
 
-        btn_clear = ttk.Button(button_frame, text="Очистить", command=self._clear_context)
+        btn_clear = ttk.Button(button_frame, text=_("Очистить"), command=self._clear_context)
         btn_clear.pack(side=tk.LEFT)
 
         # Если есть ключи — выбрать первый
@@ -114,7 +114,7 @@ class ContextView:
                 pp = pprint.PrettyPrinter(indent=2)
                 formatted = pp.pformat(value)
         except Exception as e:
-            formatted = f"[Ошибка форматирования: {e}]\n" + str(value)
+            formatted = _("[Ошибка форматирования: {}]\n").format(e) + str(value)
 
         self.context_value_text.insert(tk.END, formatted)
         self.context_value_text.config(state='disabled')
@@ -122,7 +122,7 @@ class ContextView:
     def _save_context_to_file(self):
         """Сохраняет текущий контекст в файл JSON или YAML"""
         filename = filedialog.asksaveasfilename(
-            title="Сохранить контекст как...",
+            title=_("Сохранить контекст как..."),
             defaultextension=".yaml",
             filetypes=[
                 ("YAML files", "*.yaml;*.yml"),
@@ -149,15 +149,15 @@ class ContextView:
                 with open(filename, 'w', encoding='utf-8') as f:
                     yaml.dump(context_data, f, allow_unicode=True, default_flow_style=False, sort_keys=False, indent=2)
 
-            self.log(f"Контекст сохранён в файл: {filename}")
+            self.log(_("Контекст сохранён в файл: {}").format(filename))
         except Exception as e:
-            self.log(f"Ошибка при сохранении контекста: {str(e)}", "error")
-            messagebox.showerror("Ошибка", f"Не удалось сохранить файл:\n{str(e)}")
+            self.log(_("Ошибка при сохранении контекста: {}").format(e), "error")
+            messagebox.showerror("Ошибка", _("Не удалось сохранить файл:\n{}").format(e))
 
     def _load_context_from_file(self):
         """Загружает контекст из файла JSON или YAML"""
         filename = filedialog.askopenfilename(
-            title="Загрузить контекст из файла",
+            title=_("Загрузить контекст из файла"),
             filetypes=[
                 ("JSON and YAML files", "*.json;*.yaml;*.yml"),
                 ("JSON files", "*.json"),
@@ -168,8 +168,8 @@ class ContextView:
         if not filename:
             return
 
-        if not messagebox.askyesno("Подтверждение", "Вы уверены, что хотите загрузить этот контекст?\n"
-                                                   "Текущий контекст будет заменён."):
+        if not messagebox.askyesno(_("Подтверждение"),
+                                   _("Вы уверены, что хотите загрузить этот контекст?\nТекущий контекст будет заменён.")):
             return
 
         try:
@@ -197,14 +197,14 @@ class ContextView:
 
             self.update_context_listbox()
             self._on_context_key_select()
-            self.log(f"Контекст загружен из файла: {filename}")
+            self.log(_("Контекст загружен из файла: {}").format(filename))
         except Exception as e:
-            self.log(f"Ошибка при загрузке контекста: {str(e)}", "error")
-            messagebox.showerror("Ошибка", f"Не удалось загрузить файл:\n{str(e)}")
+            self.log(_("Ошибка при загрузке контекста: {}").format(e), "error")
+            messagebox.showerror(_("Ошибка"), _("Не удалось загрузить файл:\n{}").format(e))
 
     def _clear_context(self):
         """Очищает весь контекст"""
-        if not messagebox.askyesno("Подтверждение", "Вы действительно хотите очистить весь контекст?"):
+        if not messagebox.askyesno(_("Подтверждение"), _("Вы действительно хотите очистить весь контекст?")):
             return
 
         self.parent.context.clear()
@@ -212,7 +212,7 @@ class ContextView:
         self.context_value_text.config(state='normal')
         self.context_value_text.delete(1.0, tk.END)
         self.context_value_text.config(state='disabled')
-        self.log("Контекст очищен пользователем.")
+        self.log(_("Контекст очищен пользователем."))
 
     def _on_context_window_close(self):
         """Закрытие окна контекста"""

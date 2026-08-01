@@ -9,7 +9,7 @@ def get_formatter(format_name):
     elif format_name == 'xml':
         from .xml import format_message
     else:
-        raise ValueError(f"Неизвестный формат: {format_name}")
+        raise ValueError(_("Неизвестный формат: {}").format(format_name))
     return format_message
 
 def get_parser(format_name):
@@ -23,5 +23,5 @@ def get_parser(format_name):
     elif format_name == 'xml':
         from .xml import parse_message
     else:
-        raise ValueError(f"Неизвестный формат парсинга: {format_name}")
+        raise ValueError(_("Неизвестный формат парсинга: {}").format(format_name))
     return parse_message

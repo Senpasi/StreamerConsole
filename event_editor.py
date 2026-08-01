@@ -18,7 +18,7 @@ class EventEditorDialog:
 
     def _setup_window(self):
         self.window = tk.Toplevel(self.parent)
-        self.window.title(f"Редактирование события: {self.event_id}")
+        self.window.title(_("Редактирование события: {}").format(self.event_id))
         self.window.geometry("700x500")
         self.window.transient(self.parent)
         self.window.grab_set()
@@ -37,8 +37,8 @@ class EventEditorDialog:
         btn_frame = ttk.Frame(self.window)
         btn_frame.pack(pady=10)
 
-        ttk.Button(btn_frame, text="Сохранить", command=self._on_save).pack(side="left", padx=5)
-        ttk.Button(btn_frame, text="Отмена", command=self._on_cancel).pack(side="left", padx=5)
+        ttk.Button(btn_frame, text=_("Сохранить"), command=self._on_save).pack(side="left", padx=5)
+        ttk.Button(btn_frame, text=_("Отмена"), command=self._on_cancel).pack(side="left", padx=5)
 
         if self.format == 'yaml':
             text_data = yaml.dump(self.event_data, allow_unicode=True, sort_keys=False)
@@ -50,7 +50,7 @@ class EventEditorDialog:
         try:
             text_content = self.code_view.get("1.0", "end-1c").strip()
             if not text_content:
-                messagebox.showwarning("Пусто", "Содержимое не может быть пустым.")
+                messagebox.showwarning(_("Пусто"), _("Содержимое не может быть пустым."))
                 return
             if self.format == 'yaml':
                 parsed = yaml.safe_load(text_content)
@@ -58,16 +58,16 @@ class EventEditorDialog:
                 parsed = json.loads(text_content)
             for key in ['id', 'name']:
                 if not parsed.get(key):
-                    messagebox.showwarning("Ошибка", f"Отсутствует обязательное поле '{key}'.")
+                    messagebox.showwarning(_("Ошибка"), _("Отсутствует обязательное поле '{}'.").format(key))
                     return
             if parsed.get('price') is None:
-                messagebox.showwarning("Ошибка", f"Отсутствует обязательное поле 'price'.")
+                messagebox.showwarning(_("Ошибка"), _("Отсутствует обязательное поле 'price'."))
                 return
             parsed['modified'] = True
             if not self.on_save(self.event_id, parsed):
                 self.window.destroy()
         except json.JSONDecodeError as e:
-            messagebox.showerror("Ошибка JSON", f"Некорректный JSON:\n{e}")
+            messagebox.showerror(_("Ошибка JSON"), _("Некорректный JSON:\n{}").format(e))
 
     def _on_cancel(self):
         self.window.destroy()

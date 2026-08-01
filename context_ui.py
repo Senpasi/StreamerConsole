@@ -47,7 +47,7 @@ class ContextSourcesUI:
         try:
             fields = source.get_required_fields() or []
         except Exception as e:
-            self.on_log(f"[ERROR] Ошибка при получении полей для {source.getTitle()}: {e}")
+            self.on_log(_("[ERROR] Ошибка при получении полей для {}: {}").format(source.getTitle(), e))
             fields = []
 
         panel = ttk.LabelFrame(self.frame, text=source.getTitle())
@@ -124,7 +124,7 @@ class ContextSourcesUI:
             self.widgets[source]["start_btn"].config(state="disabled")
             self.widgets[source]["stop_btn"].config(state="normal")
         except Exception as e:
-            self.on_log(f"[ERROR] Не удалось запустить {source.getTitle()}: {e}")
+            self.on_log(_("[ERROR] Не удалось запустить {}: {}").format(source.getTitle(), e))
 
     def _stop_source(self, source):
         try:
@@ -133,7 +133,7 @@ class ContextSourcesUI:
                 self.widgets[source]["start_btn"].config(state="normal")
                 self.widgets[source]["stop_btn"].config(state="disabled")
         except Exception as e:
-            self.on_log(f"[ERROR] Ошибка при остановке {source.getTitle()}: {e}")
+            self.on_log(_("[ERROR] Ошибка при остановке {}: {}").format(source.getTitle(), e))
 
     def _show_tooltip(self, text):
         tooltip = tk.Toplevel(self.parent)

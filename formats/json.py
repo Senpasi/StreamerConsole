@@ -15,5 +15,5 @@ def parse_message(message, options=None):
             data = json.loads(message)
             return data
         except json.JSONDecodeError as e:
-            raise ValueError(f"Invalid json: {e}")
+            raise ValueError(_("Не корректный json: {}").format(e))
     return None

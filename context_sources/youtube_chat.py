@@ -17,7 +17,7 @@ class YoutubeChat(BaseContextSource):
         self.thread = None
 
     def init(self):
-        self.log("Инициализация модуля загрузки чата YouTube")
+        self.log(_("Инициализация модуля загрузки чата YouTube"))
         return True
 
     def get_required_fields(self):
@@ -25,10 +25,10 @@ class YoutubeChat(BaseContextSource):
         return [
             {
                 "id": "video_id",
-                "label": "YouTube Video ID",
+                "label": _("YouTube Video ID"),
                 "placeholder": "",
                 "type": "string",
-                "help": "Например: https://www.youtube.com/watch?v=xXxXxXxXxXx → ID: xXxXxXxXxXx"
+                "help": _("Например: https://www.youtube.com/watch?v=xXxXxXxXxXx → ID: xXxXxXxXxXx")
             }
         ]
 
@@ -49,17 +49,17 @@ class YoutubeChat(BaseContextSource):
                         msg = f"{c.datetime} [{c.author.name}]- {c.message}"
                         self.callback(self, msg)
         except Exception as e:
-            self.log(f"Ошибка в цикле чата: {e}")
+            self.log(_("Ошибка в цикле чата: {}").format(e))
         finally:
             self.running = False
 
     def start(self, callback=None):
         if self.running:
-            self.log("Уже запущено")
+            self.log(_("Уже запущено"))
             return
 
         if not self.video_id:
-            self.log("Не указан video_id")
+            self.log(_("Не указан video_id"))
             return
 
         self.callback = callback
@@ -83,4 +83,4 @@ class YoutubeChat(BaseContextSource):
                 self.chat.terminate()
             if self.thread:
                 self.thread.join(timeout=2)  # Даем время на завершение
-            self.log("Чат остановлен")
+            self.log(_("Чат остановлен"))

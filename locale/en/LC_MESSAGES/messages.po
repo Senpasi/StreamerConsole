@@ -1,0 +1,1185 @@
+# English translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-07-21 22:09+0300\n"
+"PO-Revision-Date: 2026-07-18 17:53+0300\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: en\n"
+"Language-Team: en <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: context.py:85
+#, python-brace-format
+msgid "[Context] Ошибка загрузки контекста: {}"
+msgstr "[Context] Error loading context source: {}"
+
+#: context.py:95
+#, fuzzy, python-brace-format
+msgid "[Context] Ошибка сохранения контекста: {}"
+msgstr "[Context] Error stopping context source: {}"
+
+#: context_ui.py:50
+#, fuzzy, python-brace-format
+msgid "[ERROR] Ошибка при получении полей для {}: {}"
+msgstr ""
+
+#: context_ui.py:127 run.py:981
+#, python-brace-format
+msgid "[ERROR] Не удалось запустить {}: {}"
+msgstr "[ERROR] Failed to start {}: {}"
+
+#: context_ui.py:136 run.py:988
+#, python-brace-format
+msgid "[ERROR] Ошибка при остановке {}: {}"
+msgstr "[ERROR] Error stopping {}: {}"
+
+#: context_view.py:12 run.py:176
+msgid "Контекст"
+msgstr "Context"
+
+#: context_view.py:26
+#, fuzzy
+msgid "Ключи контекста"
+msgstr "Context keys"
+
+#: context_view.py:48
+#, fuzzy
+msgid "Значение"
+msgstr "Value"
+
+#: context_view.py:61
+#, fuzzy
+msgid "Обновить"
+msgstr "Reload"
+
+#: context_view.py:64 run.py:198
+msgid "Сохранить как..."
+msgstr "Save as..."
+
+#: context_view.py:67 upstream_templates.py:105
+#, fuzzy
+msgid "Загрузить"
+msgstr "Load"
+
+#: context_view.py:70 run.py:196
+msgid "Очистить"
+msgstr "Clear"
+
+#: context_view.py:117
+#, fuzzy, python-brace-format
+msgid "[Ошибка форматирования: {}]\n"
+msgstr "[ERROR] Message formatting error: {}"
+
+#: context_view.py:125
+#, fuzzy
+msgid "Сохранить контекст как..."
+msgstr "Save context as..."
+
+#: context_view.py:152
+#, python-brace-format
+msgid "Контекст сохранён в файл: {}"
+msgstr "Context saved to file: {}"
+
+#: context_view.py:154
+#, fuzzy, python-brace-format
+msgid "Ошибка при сохранении контекста: {}"
+msgstr "[CONTEXT] Error saving context: {}"
+
+#: context_view.py:155
+#, fuzzy, python-brace-format
+msgid ""
+"Не удалось сохранить файл:\n"
+"{}"
+msgstr "Failed to save: \n{}"
+
+#: context_view.py:160
+msgid "Загрузить контекст из файла"
+msgstr "Load context from file"
+
+#: context_view.py:171 context_view.py:207 run.py:558
+msgid "Подтверждение"
+msgstr "Confirmation"
+
+#: context_view.py:172
+msgid ""
+"Вы уверены, что хотите загрузить этот контекст?\n"
+"Текущий контекст будет заменён."
+msgstr ""
+
+#: context_view.py:200
+#, fuzzy, python-brace-format
+msgid "Контекст загружен из файла: {}"
+msgstr "Context loaded from file: {}"
+
+#: context_view.py:202
+#, fuzzy, python-brace-format
+msgid "Ошибка при загрузке контекста: {}"
+msgstr "[ERROR] Error loading context: {}"
+
+#: context_view.py:203 event_editor.py:61 event_editor.py:64 run.py:298
+#: run.py:733
+msgid "Ошибка"
+msgstr "Error"
+
+#: context_view.py:203
+#, fuzzy, python-brace-format
+msgid ""
+"Не удалось загрузить файл:\n"
+"{}"
+msgstr "Failed to load file: \n{}"
+
+#: context_view.py:207
+#, fuzzy, python-brace-format
+msgid "Вы действительно хотите очистить весь контекст?"
+msgstr "Are you sure you want to clear context:\n"
+
+#: context_view.py:215
+msgid "Контекст очищен пользователем."
+msgstr "Context cleared by user."
+
+#: event_editor.py:21
+#, fuzzy, python-brace-format
+msgid "Редактирование события: {}"
+msgstr "Editing event: {}"
+
+#: event_editor.py:40
+#, fuzzy
+msgid "Сохранить"
+msgstr "Save"
+
+#: event_editor.py:41 parameters_dialog.py:261
+#, fuzzy
+msgid "Отмена"
+msgstr "Cancel"
+
+#: event_editor.py:53
+msgid "Пусто"
+msgstr "Empty"
+
+#: event_editor.py:53
+msgid "Содержимое не может быть пустым."
+msgstr "Content cannot be empty."
+
+#: event_editor.py:61
+#, python-brace-format
+msgid "Отсутствует обязательное поле '{}'."
+msgstr "Missing required field '{}'."
+
+#: event_editor.py:64
+msgid "Отсутствует обязательное поле 'price'."
+msgstr "Missing required field 'price'."
+
+#: event_editor.py:70
+#, fuzzy
+msgid "Ошибка JSON"
+msgstr "Error JSON"
+
+#: event_editor.py:70
+#, fuzzy, python-brace-format
+msgid ""
+"Некорректный JSON:\n"
+"{}"
+msgstr ""
+"Invalid JSON:\n"
+"{}"
+
+#: parameters_dialog.py:115
+#, fuzzy, python-brace-format
+msgid "Параметры события {}"
+msgstr "Event Parameters {}"
+
+#: parameters_dialog.py:260
+#, fuzzy
+msgid "✅ Отправить"
+msgstr "✅ Send"
+
+#: run.py:72
+msgid "Управление событиями"
+msgstr "Event Management"
+
+#: run.py:93
+msgid "Перезагрузить"
+msgstr "Reload"
+
+#: run.py:95
+msgid "Сохранить профиль"
+msgstr "Save Profile"
+
+#: run.py:112
+msgid "Автозапуск"
+msgstr "Autostart"
+
+#: run.py:113
+msgid "ID"
+msgstr "ID"
+
+#: run.py:114
+msgid "Название"
+msgstr "Name"
+
+#: run.py:115
+msgid "Цена"
+msgstr "Price"
+
+#: run.py:154
+msgid "Запустить событие"
+msgstr "Launch Event"
+
+#: run.py:157
+msgid "Изменить"
+msgstr "Edit"
+
+#: run.py:161
+msgid "Добавить"
+msgstr "Add"
+
+#: run.py:164
+msgid "Удалить"
+msgstr "Delete"
+
+#: run.py:170
+msgid "Опрос"
+msgstr "Poll"
+
+#: run.py:194
+msgid "Копировать"
+msgstr "Copy"
+
+#: run.py:195
+msgid "Выделить всё"
+msgstr "Select All"
+
+#: run.py:205
+msgid "Приложение запущено."
+msgstr "Application started."
+
+#: run.py:210 run.py:311
+#, python-brace-format
+msgid "Контекст загружен для профиля: {}"
+msgstr "Context loaded for profile: {}"
+
+#: run.py:221
+msgid "Не указан URL для отправки данных в Upstreamer."
+msgstr "No URL specified for sending data to Upstreamer."
+
+#: run.py:288
+msgid "Профили перезагружены."
+msgstr "Profiles reloaded."
+
+#: run.py:290
+msgid "[ERROR] Не удалось перезагрузить профили."
+msgstr "[ERROR] Failed to reload profiles."
+
+#: run.py:297
+#, python-brace-format
+msgid "[ERROR] Не удалось открыть папку профилей: {}"
+msgstr "[ERROR] Failed to open profiles folder: {}"
+
+#: run.py:298
+#, python-brace-format
+msgid "Не удалось открыть папку: {}"
+msgstr "Failed to open folder: {}"
+
+#: run.py:307
+#, python-brace-format
+msgid "Выбран профиль: {}"
+msgstr "Profile selected: {}"
+
+#: run.py:331
+#, python-brace-format
+msgid "[ERROR] Не удалось сохранить конфиг: {}"
+msgstr "[ERROR] Failed to save config: {}"
+
+#: run.py:350
+#, python-brace-format
+msgid "Загружено {} событий из профиля '{}'"
+msgstr "Loaded {} events from profile '{}'"
+
+#: run.py:426
+msgid "Сохранить лог как..."
+msgstr "Save log as..."
+
+#: run.py:502
+#, python-brace-format
+msgid "[ERROR] Не найдены данные события с ID: {}"
+msgstr "[ERROR] Event data not found with ID: {}"
+
+#: run.py:510
+#, python-brace-format
+msgid "✅ Событие {} обновлено."
+msgstr "✅ Event {} updated."
+
+#: run.py:519
+msgid "Новое событие"
+msgstr "New Event"
+
+#: run.py:527
+#, python-brace-format
+msgid "[ERROR] Событие с ID {} уже существует."
+msgstr "[ERROR] Event with ID {} already exists."
+
+#: run.py:532
+#, python-brace-format
+msgid "✅ Событие {} добавлено."
+msgstr "✅ Event {} added."
+
+#: run.py:552
+msgid "[ERROR] Не удалось получить ID удаляемого события."
+msgstr "[ERROR] Failed to get ID of the event to delete."
+
+#: run.py:558
+#, python-brace-format
+msgid ""
+"Вы действительно хотите удалить событие:\n"
+"\"{}\" (ID: {})?"
+msgstr ""
+"Are you sure you want to delete the event:\n"
+"\"{}\" (ID: {})?"
+
+#: run.py:575
+#, python-brace-format
+msgid "🗑️ Событие удалено: {} (ID: {})"
+msgstr "🗑️ Event deleted: {} (ID: {})"
+
+#: run.py:581
+msgid "[Опрос] Нет активного опроса"
+msgstr "[Poll] No active poll"
+
+#: run.py:610
+#, python-brace-format
+msgid "[Опрос] Опрос завершен, {}"
+msgstr "[Poll] Poll finished, {}"
+
+#: run.py:656
+#, python-brace-format
+msgid "Отправляем запрос для события {}"
+msgstr "Sending request for event {}"
+
+#: run.py:683
+#, python-brace-format
+msgid "Вызов события {} отменён."
+msgstr "Event {} invocation cancelled."
+
+#: run.py:695
+#, python-brace-format
+msgid ""
+"[ERROR] Ошибка подготовки события: {}\n"
+"Traceback: {}"
+msgstr ""
+"[ERROR] Event preparation error: {}\n"
+"Traceback: {}"
+
+#: run.py:705
+msgid "Обновлен опрос"
+msgstr "Poll updated"
+
+#: run.py:709
+#, python-brace-format
+msgid "Новый опрос запущен: {}"
+msgstr "New poll started: {}"
+
+#: run.py:711
+#, python-brace-format
+msgid "[ERROR] Не удалось запустить опрос: {}"
+msgstr "[ERROR] Failed to start poll: {}"
+
+#: run.py:720
+#, python-brace-format
+msgid "[ERROR] Ошибка форматирования сообщения: {}"
+msgstr "[ERROR] Message formatting error: {}"
+
+#: run.py:726
+#, python-brace-format
+msgid "[ERROR] Не удалось найти предобработчик: {}"
+msgstr "[ERROR] Failed to find preprocessor: {}"
+
+#: run.py:733
+msgid "Не удалось отправить сообщение. Подробности в логе."
+msgstr "Failed to send message. See log for details."
+
+#: run.py:740
+#, python-brace-format
+msgid "[ERROR] Ошибка запуска источника донатов: {}"
+msgstr "[ERROR] Donation source start error: {}"
+
+#: run.py:747
+#, python-brace-format
+msgid "[ERROR] Ошибка остановки источника донатов: {}"
+msgstr "[ERROR] Donation source stop error: {}"
+
+#: run.py:751
+msgid "Нет активных источников донатов. Режим ручного запуска."
+msgstr "No active donation sources. Manual launch mode."
+
+#: run.py:759
+#, python-brace-format
+msgid "Получен донат: {}"
+msgstr "Donation received: {}"
+
+#: run.py:774
+#, python-brace-format
+msgid "🎯 Автозапуск события: {} за {} руб."
+msgstr "🎯 Auto-launching event: {} for {} rub."
+
+#: run.py:785
+#, python-brace-format
+msgid "обнаружен код корзины: {}"
+msgstr "basket code detected: {}"
+
+#: run.py:791
+#, python-brace-format
+msgid "[ERROR] Ошибка обработки источника: {}"
+msgstr "[ERROR] Source processing error: {}"
+
+#: run.py:807
+#, python-brace-format
+msgid "✅ Подключён источник донатов: {}"
+msgstr "✅ Donation source connected: {}"
+
+#: run.py:846
+#, python-brace-format
+msgid "✅ Профиль '{}' сохранён в {}"
+msgstr "✅ Profile '{}' saved to {}"
+
+#: run.py:852
+#, python-brace-format
+msgid "✅ Профиль '{}' отправлен на сервер апстрима"
+msgstr "✅ Profile '{}' sent to upstream server"
+
+#: run.py:854
+#, python-brace-format
+msgid "[ERROR] Не удалось сохранить профиль: {}"
+msgstr "[ERROR] Failed to save profile: {}"
+
+#: run.py:855
+#, python-brace-format
+msgid "Не удалось сохранить: {}"
+msgstr "Failed to save: {}"
+
+#: run.py:876
+msgid "[ИГРА] Получено пустое сообщение"
+msgstr "[GAME] Received empty message"
+
+#: run.py:882
+#, python-brace-format
+msgid "[ИГРА] Сообщение игры не соответствует формату: {}"
+msgstr "[GAME] Game message does not match format: {}"
+
+#: run.py:888
+msgid "[ИГРА] Запрос на генерацию сообщения для доната"
+msgstr "[GAME] Request to generate donation message"
+
+#: run.py:912
+msgid "[ИГРА] Получено сообщение опроса, но опрос не запущен"
+msgstr "[GAME] Poll message received, but no poll is running"
+
+#: run.py:916
+msgid "[ИГРА] Новый опрос запущен"
+msgstr "[GAME] New poll started"
+
+#: run.py:919
+#, python-brace-format
+msgid "[ИГРА] Новый опрос запущен: {}"
+msgstr "[GAME] New poll started: {}"
+
+#: run.py:923
+#, python-brace-format
+msgid "[ИГРА] {}"
+msgstr "[GAME] {}"
+
+#: run.py:925
+#, python-brace-format
+msgid ""
+"[ИГРА] Некорректный формат: {}\n"
+"{}"
+msgstr ""
+"[GAME] Invalid format: {}\n"
+"{}"
+
+#: run.py:927
+#, python-brace-format
+msgid ""
+"[ИГРА] Ошибка обработки сообщения игры: {}\n"
+"{}"
+msgstr ""
+"[GAME] Game message processing error: {}\n"
+"{}"
+
+#: run.py:942
+#, python-brace-format
+msgid "[Контекст] {}: {}"
+msgstr "[Context] {}: {}"
+
+#: run.py:950
+#, python-brace-format
+msgid "❌ Не указан тип источника контекста: {}"
+msgstr "❌ Context source type not specified: {}"
+
+#: run.py:954
+#, python-brace-format
+msgid "❌ Не удалось загрузить источник контекста: {}"
+msgstr "❌ Failed to load context source: {}"
+
+#: run.py:960
+#, python-brace-format
+msgid "❌ Инициализация провалена: {}"
+msgstr "❌ Initialization failed: {}"
+
+#: run.py:975
+#, python-brace-format
+msgid "❌ Инициализация {} не удалась."
+msgstr "❌ Initialization of {} failed."
+
+#: run.py:979
+#, python-brace-format
+msgid "✅ Запущен источник: {}"
+msgstr "✅ Source started: {}"
+
+#: run.py:986
+#, python-brace-format
+msgid "🛑 Остановлен источник: {}"
+msgstr "🛑 Source stopped: {}"
+
+#: run.py:1012
+#, python-brace-format
+msgid ""
+"[ERROR] Ошибка при выполнении триггера {}: {e}\n"
+"Traceback: {}"
+msgstr ""
+"[ERROR] Error executing trigger {}: {e}\n"
+"Traceback: {}"
+
+#: run.py:1030
+#, python-brace-format
+msgid "[ERROR] Ошибка при остановке источника контекста: {}"
+msgstr "[ERROR] Error stopping context source: {}"
+
+#: run.py:1034
+msgid "Приложение закрывается..."
+msgstr "Application closing..."
+
+#: upstream_templates.py:37
+#, python-brace-format
+msgid "Не найден файл шаблона {}"
+msgstr "Template file not found: {}"
+
+#: upstream_templates.py:45
+#, fuzzy, python-brace-format
+msgid "Ошибка при загрузке шаблона {} для профиля {}: {}"
+msgstr "Error loading template {} for profile {}: {}"
+
+#: upstream_templates.py:68
+msgid "Редактор шаблонов"
+msgstr "Template editor"
+
+#: upstream_templates.py:106
+msgid "Предпросмотр"
+msgstr "Preview"
+
+#: context_sources/rss_feed.py:24
+#, fuzzy, python-brace-format
+msgid "Инициализация модуля RSS-ленты"
+msgstr "Initializing RSS feed module"
+
+#: context_sources/rss_feed.py:31
+msgid "URL RSS-ленты"
+msgstr "URL RSS-feed"
+
+#: context_sources/rss_feed.py:34
+msgid "Ссылка на RSS или Atom-ленту"
+msgstr "Link to RSS or Atom feed"
+
+#: context_sources/rss_feed.py:38
+msgid "Интервал опроса (сек)"
+msgstr "Poll interval (sec)"
+
+#: context_sources/rss_feed.py:41
+msgid "Как часто проверять ленту (по умолчанию: 30 сек)"
+msgstr "How often to check the feed (default: 30 sec)"
+
+#: context_sources/rss_feed.py:62
+#, fuzzy, python-brace-format
+msgid "Ошибка при загрузке RSS: {}"
+msgstr "RSS loading error: {}"
+
+#: context_sources/rss_feed.py:154 context_sources/vosk_recognizer.py:81
+#: context_sources/youtube_chat.py:58
+#, fuzzy
+msgid "Уже запущено"
+msgstr "Application started."
+
+#: context_sources/rss_feed.py:158
+msgid "Не указан feed_url"
+msgstr "Empty feed_url"
+
+#: context_sources/rss_feed.py:173
+#, python-brace-format
+msgid "Прослушивание RSS-ленты: {} (каждые {} с.)"
+msgstr "Listening to RSS feed: {} (every {} sec.)"
+
+#: context_sources/rss_feed.py:180
+msgid "RSS-лента остановлена"
+msgstr "RSS-feed stoped"
+
+#: context_sources/vosk_recognizer.py:38
+msgid "Путь к модели Vosk"
+msgstr "Path to Vosk model"
+
+#: context_sources/vosk_recognizer.py:43
+msgid "Укажите путь к распакованной модели Vosk на диске"
+msgstr "Specify the path to the unpacked Vosk model on disk"
+
+#: context_sources/vosk_recognizer.py:54
+#, python-brace-format
+msgid "❌ Модель не найдена: {}"
+msgstr "❌ Model not found: {}"
+
+#: context_sources/vosk_recognizer.py:55
+#, python-brace-format
+msgid "Проверьте путь к модели или скачайте модель с {}"
+msgstr "Check the path to the model or download the model from {}"
+
+#: context_sources/vosk_recognizer.py:56
+#, python-brace-format
+msgid "и распакуйте в папку {}"
+msgstr "and unpack it to the folder {}"
+
+#: context_sources/vosk_recognizer.py:60
+#, python-brace-format
+msgid "Загружаем модель {}..."
+msgstr "Loading model {}..."
+
+#: context_sources/vosk_recognizer.py:63
+msgid "✅ Модель загружена"
+msgstr "✅ Model loaded"
+
+#: context_sources/vosk_recognizer.py:66
+#, python-brace-format
+msgid "❌ Ошибка загрузки модели: {}"
+msgstr "❌ Model loading error: {}"
+
+#: context_sources/vosk_recognizer.py:71
+msgid "Инициализация модуля распознавания речи..."
+msgstr "Initializing the speech recognition module..."
+
+#: context_sources/vosk_recognizer.py:86
+msgid "Модель не загружена"
+msgstr "Model not loaded"
+
+#: context_sources/vosk_recognizer.py:92
+msgid "🎙 Распознавание речи запущено"
+msgstr "🎙 Speech recognition started"
+
+#: context_sources/vosk_recognizer.py:99
+msgid "🛑 Распознавание остановлено"
+msgstr "🛑 Speech recognition stoped"
+
+#: context_sources/vosk_recognizer.py:106
+msgid "Ожидание речи..."
+msgstr "Voice waiting..."
+
+#: context_sources/vosk_recognizer.py:117
+#, python-brace-format
+msgid "Ошибка разбора результата: {}"
+msgstr "Speech recognition error: {}"
+
+#: context_sources/vosk_recognizer.py:122
+#, python-brace-format
+msgid "Ошибка в потоке распознавания: {}"
+msgstr "Speech recognition stream error: {}"
+
+#: context_sources/vosk_recognizer.py:129
+#, python-brace-format
+msgid "Статус записи: {}"
+msgstr "Recording status: {}"
+
+#: context_sources/vosk_recognizer.py:144
+#, python-brace-format
+msgid "Распознано: {}"
+msgstr "Recognised: {}"
+
+#: context_sources/youtube_chat.py:20
+msgid "Инициализация модуля загрузки чата YouTube"
+msgstr "YouTube chat module initialization"
+
+#: context_sources/youtube_chat.py:28
+msgid "YouTube Video ID"
+msgstr "YouTube Video ID"
+
+#: context_sources/youtube_chat.py:31
+msgid "Например: https://www.youtube.com/watch?v=xXxXxXxXxXx → ID: xXxXxXxXxXx"
+msgstr "Example: https://www.youtube.com/watch?v=xXxXxXxXxXx → ID: xXxXxXxXxXx"
+
+#: context_sources/youtube_chat.py:52
+#, python-brace-format
+msgid "Ошибка в цикле чата: {}"
+msgstr "Chat loop error: {}"
+
+#: context_sources/youtube_chat.py:62
+msgid "Не указан video_id"
+msgstr "Empty video_id"
+
+#: context_sources/youtube_chat.py:86
+msgid "Чат остановлен"
+msgstr "YouTube chat module stopped"
+
+#: donate_sources/donatepay.py:54
+#, fuzzy, python-brace-format
+msgid "Ошибка при получении донатов: {}"
+msgstr "Donations loading error: {}"
+
+#: donate_sources/donatepay_centrifuge.py:75
+#, python-brace-format
+msgid "Пропущен повторный донат ID: {}"
+msgstr "Skip repeated donation ID: {}"
+
+#: donate_sources/donatepay_centrifuge.py:83
+#, python-brace-format
+msgid "Донат добавлен в буфер: ID={}, сумма={}"
+msgstr "Donation added to buffer: ID={}, amount={}"
+
+#: donate_sources/donatepay_centrifuge.py:95
+#, python-brace-format
+msgid "Токен Centrifugo получен, подключаемся к {}..."
+msgstr "Centrifugo token received, connecting to {}..."
+
+#: donate_sources/donatepay_centrifuge.py:117
+#, python-brace-format
+msgid "Ошибка при подключении: {}"
+msgstr "Connection error: {}"
+
+#: donate_sources/donatepay_centrifuge.py:142
+#, python-brace-format
+msgid "Ошибка парсинга JSON: {}"
+msgstr "JSON parsing error: {}"
+
+#: donate_sources/donatepay_centrifuge.py:153
+#, fuzzy, python-brace-format
+msgid "Ошибка: {}"
+msgstr "Error: {}"
+
+#: donate_sources/donatepay_centrifuge.py:167
+#, fuzzy, python-brace-format
+msgid "Получен ответ на команду {}: {}"
+msgstr "Response on command {}: {}"
+
+#: donate_sources/donatepay_centrifuge.py:171
+#, python-brace-format
+msgid "Подписка на канал: {}"
+msgstr "Subscription to channel: {}"
+
+#: donate_sources/donatepay_centrifuge.py:188
+#, python-brace-format
+msgid "[PUBLICATION] Канал: {} | Данные: {}"
+msgstr "[PUBLICATION] Channel: {} | Data: {}"
+
+#: donate_sources/donatepay_centrifuge.py:192
+#, python-brace-format
+msgid "[MESSAGE] Личное сообщение: {}"
+msgstr "[MESSAGE] Message: {}"
+
+#: donate_sources/donatepay_centrifuge.py:194
+#, python-brace-format
+msgid "Неизвестный push: {}"
+msgstr "Unknown push: {}"
+
+#: donate_sources/donatepay_centrifuge.py:225 protocols/mind_over_magic.py:197
+#, fuzzy, python-brace-format
+msgid "Ошибка при остановке: {}"
+msgstr "[ERROR] Error stopping: {}"
+
+#: donate_sources/donatepay_centrifuge.py:234
+msgid "Аноним"
+msgstr "Anonim"
+
+#: formats/__init__.py:12
+#, fuzzy, python-brace-format
+msgid "Неизвестный формат: {}"
+msgstr "Invalid format: {}"
+
+#: formats/__init__.py:26
+#, python-brace-format
+msgid "Неизвестный формат парсинга: {}"
+msgstr "Invalid parser format: {}"
+
+#: formats/json.py:18
+#, fuzzy, python-brace-format
+msgid "Не корректный json: {}"
+msgstr "Invalid json: {}"
+
+#: formats/xml.py:38
+#, fuzzy, python-brace-format
+msgid "Не корректный XML: {}"
+msgstr "Invalid XML: {}"
+
+#: formats/yaml.py:19
+#, fuzzy, python-brace-format
+msgid "Не корректный yaml: {}"
+msgstr "Invalid yaml: {}"
+
+#: pools/base_pool.py:56
+msgid "Активный опрос"
+msgstr "Active pool"
+
+#: pools/base_pool.py:94
+msgid "Закончить голосование"
+msgstr "Finish pool"
+
+#: pools/base_pool.py:97
+msgid "Закрыть"
+msgstr "Close"
+
+#: pools/simple_chose_pool.py:21 pools/simple_chose_pool.py:26
+#, python-brace-format
+msgid "Голос {} за вариант {}: {}"
+msgstr "Vote {} for {}: {}"
+
+#: pools/simple_chose_pool.py:45
+#, python-brace-format
+msgid "Ручное добавление голоса за вариант {}: {}"
+msgstr "Manual vote for {}: {}"
+
+#: pools/simple_chose_pool.py:53
+#, python-brace-format
+msgid "Ручное удаление голоса за вариант {}: {}"
+msgstr "Manual remote vote for {}: {}"
+
+#: protocols/csv_file.py:30
+#, python-brace-format
+msgid "Сообщение записано в CSV: {}..."
+msgstr "Message saved to CSV: {}..."
+
+#: protocols/csv_file.py:33
+#, python-brace-format
+msgid "[Попытка {}/{}] Ошибка записи в {}: {}"
+msgstr "[Try {}/{}] Error write {}: {}"
+
+#: protocols/csv_file.py:36
+#, python-brace-format
+msgid "Неожиданная ошибка при записи в CSV: {}"
+msgstr "Error write CSV: {}"
+
+#: protocols/csv_file.py:40
+#, fuzzy, python-brace-format
+msgid "Ошибка подготовки сообщения для CSV: {}"
+msgstr "Error prepare message for CSV: {}"
+
+#: protocols/csv_file.py:64
+#, python-brace-format
+msgid "Начинаем опрос файла: {}"
+msgstr "Start file monitoring: {}"
+
+#: protocols/csv_file.py:73
+#, python-brace-format
+msgid "Ошибка в цикле опроса CSV: {}"
+msgstr "Error in CSV loop: {}"
+
+#: protocols/csv_file.py:82
+#, python-brace-format
+msgid "Создан пустой файл: {}"
+msgstr "Created empty file: {}"
+
+#: protocols/csv_file.py:84
+#, fuzzy, python-brace-format
+msgid "Не удалось создать файл: {}"
+msgstr "Failed to create file: {}"
+
+#: protocols/csv_file.py:95
+#, fuzzy, python-brace-format
+msgid "Не удалось получить размер файла: {}"
+msgstr "Failed to get file size: {}"
+
+#: protocols/csv_file.py:121
+#, python-brace-format
+msgid "[Чтение] Попытка {}: файл занят — {}"
+msgstr "[Read] Try {}: file locked — {}"
+
+#: protocols/csv_file.py:124
+#, python-brace-format
+msgid "[Чтение] Ошибка парсинга CSV: {}"
+msgstr "[Read] CSV parsing error: {}"
+
+#: protocols/csv_file.py:128
+msgid "Не удалось прочитать новые данные из CSV."
+msgstr "Failed to read new data from CSV."
+
+#: protocols/csv_file.py:140
+msgid "Опрос CSV-файла остановлен."
+msgstr "CSV file monitoring stopped."
+
+#: protocols/http_connector.py:14
+msgid "HTTPSender не указан 'url' в параметрах"
+msgstr "HTTPSender empty url"
+
+#: protocols/http_connector.py:23
+#, python-brace-format
+msgid "HTTP отправлен: {}"
+msgstr "HTTP sent: {}"
+
+#: protocols/http_connector.py:26
+#, python-brace-format
+msgid "HTTP ошибка отправки: {} {}"
+msgstr "HTTP send error: {} {}"
+
+#: protocols/http_connector.py:29
+#, python-brace-format
+msgid "HTTP ошибка отправки: {}"
+msgstr "HTTP send error: {}"
+
+#: protocols/http_connector.py:59
+msgid "HTTPReceiver уже запущен."
+msgstr "HTTPReceiver already loaded"
+
+#: protocols/http_connector.py:77
+#, fuzzy, python-brace-format
+msgid "HTTP получен: {}"
+msgstr "HTTP received: {}"
+
+#: protocols/http_connector.py:80
+#, python-brace-format
+msgid "Error handling HTTP message: {}"
+msgstr "Error handling HTTP message: {}"
+
+#: protocols/http_connector.py:91
+#, python-brace-format
+msgid "HTTPReceiver запущен на {}:{}{}"
+msgstr "HTTPReceiver listening {}:{}{}"
+
+#: protocols/http_connector.py:98
+#, python-brace-format
+msgid "HTTP ошибка сервера: {}"
+msgstr "HTTP server error: {}"
+
+#: protocols/http_connector.py:110
+msgid "HTTPReceiver останавливается..."
+msgstr "HTTPReceiver stopping..."
+
+#: protocols/http_connector.py:115
+msgid "HTTPReceiver Поток сервера не завершился корректно."
+msgstr "HTTPReceiver thread did not exit gracefully."
+
+#: protocols/http_connector.py:117
+msgid "HTTPReceiver остановлен."
+msgstr "HTTPReceiver stopped."
+
+#: protocols/mind_over_magic.py:65
+msgid "MindOverMagicReceiver уже инициализирован"
+msgstr "MindOverMagicReceiver already initialized"
+
+#: protocols/mind_over_magic.py:83
+#, python-brace-format
+msgid "Клиент отклонён: неизвестный путь {}"
+msgstr "Client rejected: unknown path {}"
+
+#: protocols/mind_over_magic.py:88
+#, python-brace-format
+msgid "Клиент подключён к {}. Всего: {}"
+msgstr "Client connected to {}. Summary: {}"
+
+#: protocols/mind_over_magic.py:90
+msgid "Включение поддержки опросов"
+msgstr "Enabling pools"
+
+#: protocols/mind_over_magic.py:95
+#, fuzzy, python-brace-format
+msgid "Получено: {}"
+msgstr "Received: {}"
+
+#: protocols/mind_over_magic.py:101
+#, python-brace-format
+msgid "Ошибка в /Name: {}"
+msgstr "Error in /Name: {}"
+
+#: protocols/mind_over_magic.py:107
+#, python-brace-format
+msgid "Ошибка в /Poll/Create: {}"
+msgstr "Error in /Poll/Create: {}"
+
+#: protocols/mind_over_magic.py:113
+#, python-brace-format
+msgid "Ошибка в /Poll/Status: {}"
+msgstr "Error in /Poll/Status: {}"
+
+#: protocols/mind_over_magic.py:119
+#, fuzzy, python-brace-format
+msgid "Ошибка обработки сообщения: {}"
+msgstr "Message processing error: {}"
+
+#: protocols/mind_over_magic.py:122
+#, python-brace-format
+msgid "Клиент отключён от {}"
+msgstr "Client disconnected from {}"
+
+#: protocols/mind_over_magic.py:158
+#, python-brace-format
+msgid "Сервер запущен на ws://{}:{}"
+msgstr "Server listening ws://{}:{}"
+
+#: protocols/mind_over_magic.py:167
+#, python-brace-format
+msgid "Ошибка сервера: {}"
+msgstr "Server error: {}"
+
+#: protocols/mind_over_magic.py:184
+msgid "Остановка приёмника..."
+msgstr "Receiver stopping..."
+
+#: protocols/mind_over_magic.py:191
+msgid "Сокет освобожден."
+msgstr "The socket has been released"
+
+#: protocols/mind_over_magic.py:205 protocols/named_pipe.py:205
+msgid "Приёмник остановлен."
+msgstr "Receiver stoped"
+
+#: protocols/mind_over_magic.py:210
+#, python-brace-format
+msgid "Неверный путь: {}"
+msgstr "Unknown path: {}"
+
+#: protocols/mind_over_magic.py:221 protocols/named_pipe.py:57
+#, python-brace-format
+msgid "Ошибка отправки: {}"
+msgstr "Sending error: {}"
+
+#: protocols/mind_over_magic.py:228
+#, python-brace-format
+msgid "Отправлено {} клиентам на {}"
+msgstr "Sent {} clients on {}"
+
+#: protocols/mind_over_magic.py:234
+#, fuzzy
+msgid "Сервер не запущен"
+msgstr "Server not started"
+
+#: protocols/mind_over_magic.py:245
+msgid "MindOverMagicReceiver не инициализирован"
+msgstr "MindOverMagicReceiver not initialized"
+
+#: protocols/mind_over_magic.py:264
+msgid "Некорректный JSON"
+msgstr "Invalid JSON"
+
+#: protocols/mind_over_magic.py:288
+#, python-brace-format
+msgid "Неизвестное действие: {}"
+msgstr "Unknown action: {}"
+
+#: protocols/named_pipe.py:26
+#, python-brace-format
+msgid "Сообщение слишком большое: {} байт"
+msgstr "Too big message: {} bites"
+
+#: protocols/named_pipe.py:42
+#, python-brace-format
+msgid "Сообщение отправлено: {}..."
+msgstr "Message sent: {}..."
+
+#: protocols/named_pipe.py:47
+#, python-brace-format
+msgid "Пайп {} не существует (игра не запущена?)"
+msgstr "Pipe {} not exist (game is not running?)"
+
+#: protocols/named_pipe.py:49
+#, python-brace-format
+msgid "Все экземпляры пайпа {} заняты"
+msgstr "All pipe slots are used"
+
+#: protocols/named_pipe.py:51
+#, python-brace-format
+msgid "Канал {} разорван"
+msgstr "Channel {} disconnected"
+
+#: protocols/named_pipe.py:53
+#, python-brace-format
+msgid "Win32 ошибка {}"
+msgstr "Win32 error {}"
+
+#: protocols/named_pipe.py:54
+#, python-brace-format
+msgid "[Попытка {}/{}] {}"
+msgstr "[Try {}/{}] {}"
+
+#: protocols/named_pipe.py:92
+#, python-brace-format
+msgid "Создание сервера пайпа {} для приема сообщений от игры..."
+msgstr "Creating a pipe server {} to receive messages from the game..."
+
+#: protocols/named_pipe.py:124
+msgid "Приём остановлен. Отмена подключения..."
+msgstr "Reception of messages has stopped. Cancel connection..."
+
+#: protocols/named_pipe.py:135
+msgid "Подключение отменено."
+msgstr "Connection canceled"
+
+#: protocols/named_pipe.py:138
+#, python-brace-format
+msgid "Ошибка подключения: {}"
+msgstr "Connection error: {}"
+
+#: protocols/named_pipe.py:141
+msgid "Клиент (C++) подключён."
+msgstr "Client (C++) connected."
+
+#: protocols/named_pipe.py:154
+#, python-brace-format
+msgid "Ошибка чтения из пайпа: код {}"
+msgstr "Pipe read error: {}"
+
+#: protocols/named_pipe.py:158
+msgid "Клиент отключился."
+msgstr "Client disconnected."
+
+#: protocols/named_pipe.py:160
+#, python-brace-format
+msgid "Ошибка чтения: {}"
+msgstr "Read error: {}"
+
+#: protocols/named_pipe.py:163
+#, python-brace-format
+msgid "Неизвестная ошибка read: {}"
+msgstr "Unknown read error: {}"
+
+#: protocols/named_pipe.py:176
+msgid "Клиент закрыл соединение во время подключения."
+msgstr "The client closed the connection while connecting."
+
+#: protocols/named_pipe.py:178
+msgid "Ошибка создания пайпа: не найден (возможно, занят). Ждём..."
+msgstr "Pipe creation error: not found (possibly busy). We are waiting..."
+
+#: protocols/named_pipe.py:180
+#, python-brace-format
+msgid "Ошибка пайпа: {} (код {})"
+msgstr "Pipe error: {} (code {})"
+
+#: protocols/named_pipe.py:183
+#, python-brace-format
+msgid "Неизвестная ошибка: {}"
+msgstr "Unknown error: {}"
+
+#: protocols/named_pipe.py:195
+msgid "Приём данных остановлен."
+msgstr "Pipe reading stopped."
+
+#: protocols/named_pipe.py:199
+#, python-brace-format
+msgid "Прием данных через пайп {} останавливается..."
+msgstr "Reception of data via pipe {} stops..."
+
+#: triggers/base_trigger.py:33
+#, python-brace-format
+msgid "Error evaluating condition: {}"
+msgstr "Error evaluating condition: {}"
+

@@ -16,5 +16,5 @@ def parse_message(message, options=None):
             if data and isinstance(data, dict):
                 return data
         except yaml.YAMLError as e:
-            raise ValueError(f"Invalid yaml: {e}")
+            raise ValueError(_("Не корректный yaml: {}").format(e))
     return None

@@ -16,6 +16,7 @@
     ],
     "donation_check_delay": 30,
     "theme": "Sun Valley Dark",
+    "language": "ru",
     "context_sources": [
         {
             "type": "VoskRecognizer",

@@ -21,24 +21,24 @@ class RSSFeed(BaseContextSource):
         self.client = None
 
     def init(self):
-        self.log("Инициализация модуля RSS-ленты")
+        self.log(_("Инициализация модуля RSS-ленты"))
         return True
 
     def get_required_fields(self):
         return [
             {
                 "id": "feed_url",
-                "label": "URL RSS-ленты",
+                "label": _("URL RSS-ленты"),
                 "placeholder": "https://example.com/feed.xml",
                 "type": "string",
-                "help": "Ссылка на RSS или Atom-ленту"
+                "help": _("Ссылка на RSS или Atom-ленту")
             },
             {
                 "id": "poll_interval",
-                "label": "Интервал опроса (сек)",
+                "label": _("Интервал опроса (сек)"),
                 "placeholder": "30",
                 "type": "number",
-                "help": "Как часто проверять ленту (по умолчанию: 30 сек)"
+                "help": _("Как часто проверять ленту (по умолчанию: 30 сек)")
             }
         ]
 
@@ -59,7 +59,7 @@ class RSSFeed(BaseContextSource):
             response.raise_for_status()
             return etree.fromstring(response.content)
         except Exception as e:
-            self.log(f"Ошибка при загрузке RSS: {e}", level="error")
+            self.log(_("Ошибка при загрузке RSS: {}").format(e), level="error")
             return None
 
     def _parse_entry(self, item):
@@ -151,11 +151,11 @@ class RSSFeed(BaseContextSource):
 
     def start(self, callback=None):
         if self.running:
-            self.log("Уже запущено")
+            self.log(_("Уже запущено"))
             return
 
         if not self.feed_url:
-            self.log("Не указан feed_url")
+            self.log(_("Не указан feed_url"))
             return
 
         self.callback = callback
@@ -170,11 +170,11 @@ class RSSFeed(BaseContextSource):
         # Запуск в отдельном потоке
         thread = threading.Thread(target=self._poll_worker, daemon=True)
         thread.start()
-        self.log(f"Прослушивание RSS-ленты: {self.feed_url} (каждые {self.poll_interval} с.)")
+        self.log(_("Прослушивание RSS-ленты: {} (каждые {} с.)").format(self.feed_url, self.poll_interval))
 
     def stop(self):
         if self.running:
             self.running = False
             if self.client:
                 self.client.close()
-            self.log("RSS-лента остановлена")
+            self.log(_("RSS-лента остановлена"))

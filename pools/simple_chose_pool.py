@@ -18,12 +18,12 @@ class SimpleChosePool(BasePool):
                 idx = int(choice)
                 if 0 <= idx <= len(self.choices)-1:
                     setattr(self, f"choice{idx}_votes", getattr(self, f"choice{idx}_votes") + 1)
-                    self.add_vote_to_log(f"Голос {user} за вариант {idx}: {self.choices[idx]}")
+                    self.add_vote_to_log(_("Голос {} за вариант {}: {}").format(user, idx, self.choices[idx]))
             except (ValueError, TypeError):
                 if choice in self.choices:
                     idx = self.choices.index(choice)
                     setattr(self, f"choice{idx}_votes", getattr(self, f"choice{idx}_votes") + 1)
-                    self.add_vote_to_log(f"Голос {user} за вариант {idx}: {choice}")
+                    self.add_vote_to_log(_("Голос {} за вариант {}: {}").format(user, idx, choice))
         self.update_poll_display()
 
     def on_new_poll(self, data):
@@ -42,7 +42,7 @@ class SimpleChosePool(BasePool):
         """Увеличить голос вручную"""
         current = getattr(self, f"choice{idx}_votes", 0)
         setattr(self, f"choice{idx}_votes", current + 1)
-        self.add_vote_to_log(f"Ручное добавление голоса за вариант {idx}: {self.choices[idx]}")
+        self.add_vote_to_log(_("Ручное добавление голоса за вариант {}: {}").format(idx, self.choices[idx]))
         self.update_poll_display()
 
     def decrement_vote(self, idx):
@@ -50,7 +50,7 @@ class SimpleChosePool(BasePool):
         current = getattr(self, f"choice{idx}_votes", 0)
         if current > 0:
             setattr(self, f"choice{idx}_votes", current - 1)
-            self.add_vote_to_log(f"Ручное удаление голоса за вариант {idx}: {self.choices[idx]}")
+            self.add_vote_to_log(_("Ручное удаление голоса за вариант {}: {}").format(idx, self.choices[idx]))
             self.update_poll_display()
 
     def get_finish_data(self):

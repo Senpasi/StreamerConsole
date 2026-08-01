@@ -112,7 +112,7 @@ class ParametersDialog:
         self.window = tk.Toplevel(parent)
         self.window.transient()  # Не всплывает поверх всех окон
         self.window.grab_set()   # Но захватывает события пока открыто (локально модальное)
-        self.window.title(f"Параметры события {event_id}")
+        self.window.title(_("Параметры события {}").format(event_id))
         self.window.geometry(config.get("default_geometry", "400x300"))
         self.window.resizable(False, False)
 
@@ -257,8 +257,8 @@ class ParametersDialog:
         btn_frame = tk.Frame(self.window)
         btn_frame.pack(pady=(0, 20))
 
-        tk.Button(btn_frame, text="✅ Отправить", width=10, command=self.submit).pack(side="left", padx=5)
-        tk.Button(btn_frame, text="Отмена", width=10, command=self.cancel).pack(side="left", padx=5)
+        tk.Button(btn_frame, text=_("✅ Отправить"), width=10, command=self.submit).pack(side="left", padx=5)
+        tk.Button(btn_frame, text=_("Отмена"), width=10, command=self.cancel).pack(side="left", padx=5)
 
         self.window.protocol("WM_DELETE_WINDOW", self.cancel)
 

@@ -34,7 +34,7 @@ def load_template(template_name, profile=None, logger=None):
                 template_content = f.read()
             return Template(template_content)
 
-        error_msg = f"Не найден файл шаблона {template_path}"
+        error_msg = _("Не найден файл шаблона {}").format(template_path)
         if logger:
             logger(error_msg, 'error')
         else:
@@ -42,7 +42,7 @@ def load_template(template_name, profile=None, logger=None):
         return None
 
     except Exception as e:
-        error_msg = f"Ошибка при загрузке шаблона {template_name} для профиля {profile}: {e}"
+        error_msg = _("Ошибка при загрузке шаблона {} для профиля {}: {}").format(template_name, profile, e)
         if logger:
             logger(error_msg, 'error')
         else:
@@ -65,7 +65,7 @@ def apply_mapping(data, mapping, global_context):
 
 def open_template_editor(self):
     editor = tk.Toplevel(self)
-    editor.title("Редактор шаблонов")
+    editor.title(_("Редактор шаблонов"))
     editor.geometry("800x600")
 
     # Выбор шаблона
@@ -102,8 +102,8 @@ def open_template_editor(self):
             preview.insert(tk.END, f"Ошибка: {e}")
             preview.config(state='disabled')
 
-    ttk.Button(editor, text="Загрузить", command=load_template).pack(side='left', padx=10)
-    ttk.Button(editor, text="Предпросмотр", command=preview_template).pack(side='left')
+    ttk.Button(editor, text=_("Загрузить"), command=load_template).pack(side='left', padx=10)
+    ttk.Button(editor, text=_("Предпросмотр"), command=preview_template).pack(side='left')
 
 # Использование
 # template = load_template("dcs_reinforcement.j2")

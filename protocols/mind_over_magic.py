@@ -62,7 +62,7 @@ class MindOverMagicReceiver(BaseReceiver):
     def __init__(self, options: Dict, on_message: Callable[[str], None], logger=None):
         global global_receiver_instance, global_poll
         if global_receiver_instance:
-            raise ValueError("MindOverMagicReceiver уже инициализирован")
+            raise ValueError(_("MindOverMagicReceiver уже инициализирован"))
         global_receiver_instance = self
         super().__init__(options, on_message, logger)
         self.host = options.get("host", "127.0.0.1")
@@ -80,46 +80,46 @@ class MindOverMagicReceiver(BaseReceiver):
     async def _handler(self, websocket: websockets.ServerConnection):
         path = websocket.request.path
         if path not in self.clients:
-            self.log(f"Клиент отклонён: неизвестный путь {path}")
+            self.log(_("Клиент отклонён: неизвестный путь {}").format(path))
             await websocket.close(reason="Invalid path")
             return
 
         self.clients[path].add(websocket)
-        self.log(f"Клиент подключён к {path}. Всего: {len(self.clients[path])}")
+        self.log(_("Клиент подключён к {}. Всего: {}").format(path, len(self.clients[path])))
         if path == "/Poll/Status":
-            self.log("Включение поддержки опросов")
+            self.log(_("Включение поддержки опросов"))
             self.send_to("/Poll/Status", '{"poll_status": "polling enabled"}')
 
         try:
             async for message in websocket:
-                self.log(f"Получено: {message[:200]}")
+                self.log(_("Получено: {}").format(message[:200]))
                 if path == "/Name":
                     try:
                         data = json.loads(message)
                         self._handle_name(data)
                     except Exception as e:
-                        self.log(f"Ошибка в /Name: {e}")
+                        self.log(_("Ошибка в /Name: {}").format(e))
                 if path == "/Poll/Create":
                     try:
                         data = json.loads(message)
                         self._handle_new_poll(data)
                     except Exception as e:
-                        self.log(f"Ошибка в /Poll/Create: {e}")
+                        self.log(_("Ошибка в /Poll/Create: {}").format(e))
                 if path == "/Poll/Status":
                     try:
                         data = json.loads(message)
                         self._handle_poll_status(data)
                     except Exception as e:
-                        self.log(f"Ошибка в /Poll/Status: {e}")
+                        self.log(_("Ошибка в /Poll/Status: {}").format(e))
                 else:
                     self.on_message(message)
         except websockets.ConnectionClosed:
             pass
         except Exception as e:
-            self.log(f"Ошибка обработки сообщения: {e}", level="error")
+            self.log(_("Ошибка обработки сообщения: {}").format(e), level="error")
         finally:
             self.clients[path].discard(websocket)
-            self.log(f"Клиент отключён от {path}")
+            self.log(_("Клиент отключён от {}").format(path))
 
     def _handle_name(self, data: Dict):
         global global_names
@@ -155,7 +155,7 @@ class MindOverMagicReceiver(BaseReceiver):
                 ping_interval=20,
                 ping_timeout=20
             )
-            self.log(f"Сервер запущен на ws://{self.host}:{self.port}")
+            self.log(_("Сервер запущен на ws://{}:{}").format(self.host, self.port))
             await self.server.wait_closed()
 
         self.loop = asyncio.new_event_loop()
@@ -164,7 +164,7 @@ class MindOverMagicReceiver(BaseReceiver):
             self.loop.run_until_complete(start())
         except Exception as e:
             if self.running:
-                self.log(f"Ошибка сервера: {e}", level="error")
+                self.log(_("Ошибка сервера: {}").format(e), level="error")
         finally:
             self.loop.close()
 
@@ -181,20 +181,20 @@ class MindOverMagicReceiver(BaseReceiver):
         global global_receiver_instance
         if not self.running:
             return
-        self.log("Остановка приёмника...")
+        self.log(_("Остановка приёмника..."))
         self.running = False
 
         if self.server and self.loop and self.loop.is_running():
             async def shutdown():
                 self.server.close()
                 await self.server.wait_closed()
-                self.log("Сокет освобожден.")
+                self.log(_("Сокет освобожден."))
 
             try:
                 future = asyncio.run_coroutine_threadsafe(shutdown(), self.loop)
                 future.result(timeout=5)
             except Exception as e:
-                self.log(f"Ошибка при остановке: {e}")
+                self.log(_("Ошибка при остановке: {}").format(e))
 
         if self.thread:
             self.thread.join(timeout=2)
@@ -202,12 +202,12 @@ class MindOverMagicReceiver(BaseReceiver):
         self.server = None
         self.loop = None
         self.thread = None
-        self.log("Приёмник остановлен.")
+        self.log(_("Приёмник остановлен."))
         global_receiver_instance = None
 
     def _send_to_path(self, path: str, message: str) -> bool:
         if path not in self.clients:
-            self.log(f"Неверный путь: {path}", level="error")
+            self.log(_("Неверный путь: {}").format(path), level="error")
             return False
 
         disconnected = set()
@@ -218,20 +218,20 @@ class MindOverMagicReceiver(BaseReceiver):
                 asyncio.run_coroutine_threadsafe(ws.send(message), self.loop)
                 count += 1
             except Exception as e:
-                self.log(f"Ошибка отправки: {e}")
+                self.log(_("Ошибка отправки: {}").format(e))
                 disconnected.add(ws)
 
         # Удаляем недоступных клиентов
         for ws in disconnected:
             self.clients[path].discard(ws)
 
-        self.log(f"Отправлено {count} клиентам на {path}")
+        self.log(_("Отправлено {} клиентам на {}").format(count, path))
         return count > 0
 
     def send_to(self, path: str, message: str) -> bool:
         """Публичный метод отправки"""
         if not self.running:
-            self.log("Сервер не запущен")
+            self.log(_("Сервер не запущен"))
             return False
         return self._send_to_path(path, message)
 
@@ -242,7 +242,7 @@ class MindOverMagicSender(BaseSender):
 
     def _send_to(self, path: str, message: str) -> bool:
         if global_receiver_instance is None:
-            self.log("MindOverMagicReceiver не инициализирован")
+            self.log(_("MindOverMagicReceiver не инициализирован"))
             return False
         return global_receiver_instance.send_to(path, message)
 
@@ -261,7 +261,7 @@ class MindOverMagicSender(BaseSender):
         try:
             data = json.loads(message)
         except json.JSONDecodeError:
-            self.log("Некорректный JSON", level="error")
+            self.log(_("Некорректный JSON"), level="error")
             return False
 
         action = data.get("event_id")
@@ -285,5 +285,5 @@ class MindOverMagicSender(BaseSender):
 
             return self._send_to("/Poll/Status", json.dumps({"twitch_poll": global_poll}))
         else:
-            self.log(f"Неизвестное действие: {action}", level="error")
+            self.log(_("Неизвестное действие: {}").format(action), level="error")
             return False

@@ -23,7 +23,7 @@ class PipeSender(BaseSender):
             message_bytes = message
 
         if len(message_bytes) > self.buffer_size:
-            self.log(f"Сообщение слишком большое: {len(message_bytes)} байт")
+            self.log(_("Сообщение слишком большое: {} байт").format(len(message_bytes)))
             return False
 
         for attempt in range(self.max_retries):
@@ -39,22 +39,22 @@ class PipeSender(BaseSender):
                     None
                 )
                 win32file.WriteFile(handle, message_bytes)
-                self.log(f"Сообщение отправлено: {message[:100]}...")
+                self.log(_("Сообщение отправлено: {}...").format(message[:100]))
                 return True
             except pywintypes.error as e:
                 error_code = e.args[0]
                 if error_code == 2:
-                    error_msg = f"Пайп {self.pipe_path} не существует (игра не запущена?)"
+                    error_msg = _("Пайп {} не существует (игра не запущена?)").format(self.pipe_path)
                 elif error_code == 231:
-                    error_msg = f"Все экземпляры пайпа {self.pipe_path} заняты"
+                    error_msg = _("Все экземпляры пайпа {} заняты").format(self.pipe_path)
                 elif error_code == 109:
-                    error_msg = f"Канал {self.pipe_path} разорван"
+                    error_msg = _("Канал {} разорван").format(self.pipe_path)
                 else:
-                    error_msg = f"Win32 ошибка {error_code}"
-                self.log(f"[Попытка {attempt + 1}/{self.max_retries}] {error_msg}")
+                    error_msg = _("Win32 ошибка {}").format(error_code)
+                self.log(_("[Попытка {}/{}] {}").format(attempt + 1, self.max_retries, error_msg))
                 time.sleep(1)
             except Exception as e:
-                self.log(f"Ошибка отправки: {e}")
+                self.log(_("Ошибка отправки: {}").format(e))
                 break
             finally:
                 if handle:
@@ -89,7 +89,7 @@ class PipeReceiver(BaseReceiver):
         self.thread.start()
 
     def _listen(self):
-        self.log(f"Создание сервера пайпа {self.pipe_path} для приема сообщений от игры...")
+        self.log(_("Создание сервера пайпа {} для приема сообщений от игры...").format(self.pipe_path))
         self.pipe = None
 
         while self.running:
@@ -121,7 +121,7 @@ class PipeReceiver(BaseReceiver):
                 result = win32event.WaitForMultipleObjects(wait_handles, False, win32event.INFINITE)
 
                 if result == win32event.WAIT_OBJECT_0 + 1:  # stop_event
-                    self.log("Приём остановлен. Отмена подключения...")
+                    self.log(_("Приём остановлен. Отмена подключения..."))
                     # Отмена операции
                     if self.pipe:
                         windll.kernel32.CancelIoEx(self.pipe, c_void_p(0))
@@ -132,13 +132,13 @@ class PipeReceiver(BaseReceiver):
                     win32file.GetOverlappedResult(self.pipe, overlapped, True)
                 except pywintypes.error as e:
                     if e.args[0] == 995:  # ERROR_OPERATION_ABORTED
-                        self.log("Подключение отменено.")
+                        self.log(_("Подключение отменено."))
                         break
                     else:
-                        self.log(f"Ошибка подключения: {e}")
+                        self.log(_("Ошибка подключения: {}").format(e))
                         continue
 
-                self.log("Клиент (C++) подключён.", "debug")
+                self.log(_("Клиент (C++) подключён."), "debug")
 
                 # Цикл чтения
                 while self.running:
@@ -151,16 +151,16 @@ class PipeReceiver(BaseReceiver):
                             except UnicodeDecodeError:
                                 self.on_message("[BINARY DATA]")
                         else:
-                            self.log(f"Ошибка чтения из пайпа: код {result}")
+                            self.log(_("Ошибка чтения из пайпа: код {}").format(result))
                             break
                     except pywintypes.error as e:
                         if e.args[0] in (109, 232):  # PIPE_BROKEN, ERROR_NO_DATA
-                            self.log("Клиент отключился.", "debug")
+                            self.log(_("Клиент отключился."), "debug")
                         else:
-                            self.log(f"Ошибка чтения: {e}")
+                            self.log(_("Ошибка чтения: {}").format(e))
                         break
                     except Exception as e:
-                        self.log(f"Неизвестная ошибка read: {e}")
+                        self.log(_("Неизвестная ошибка read: {}").format(e))
                         pass
 
                 # Закрываем после отключения клиента
@@ -173,14 +173,14 @@ class PipeReceiver(BaseReceiver):
             except pywintypes.error as e:
                 error_code = e.args[0]
                 if error_code == 109:
-                    self.log("Клиент закрыл соединение во время подключения.")
+                    self.log(_("Клиент закрыл соединение во время подключения."))
                 elif error_code == 2:
-                    self.log("Ошибка создания пайпа: не найден (возможно, занят). Ждём...")
+                    self.log(_("Ошибка создания пайпа: не найден (возможно, занят). Ждём..."))
                 else:
-                    self.log(f"Ошибка пайпа: {e} (код {error_code})")
+                    self.log(_("Ошибка пайпа: {} (код {})").format(e, error_code))
                 time.sleep(2)
             except Exception as e:
-                self.log(f"Неизвестная ошибка: {e}")
+                self.log(_("Неизвестная ошибка: {}").format(e))
                 time.sleep(2)
             finally:
                 if self.pipe:
@@ -192,14 +192,14 @@ class PipeReceiver(BaseReceiver):
                 time.sleep(0.5)
 
         self.stopped = True
-        self.log("Приём данных остановлен.")
+        self.log(_("Приём данных остановлен."))
 
     def stop(self):
         """Останавливает прослушивание."""
-        self.log(f"Прием данных через пайп {self.pipe_path} останавливается...")
+        self.log(_("Прием данных через пайп {} останавливается...").format(self.pipe_path))
         self.running = False
         if self.stop_event:
             win32event.SetEvent(self.stop_event)  # Прерываем ожидание
         if self.thread:
             self.thread.join(5)  # Даем время на завершение
-        self.log("Приёмник остановлен.")
+        self.log(_("Приёмник остановлен."))

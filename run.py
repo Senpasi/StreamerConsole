@@ -1,12 +1,15 @@
 import queue
+import re
 import tkinter as tk
 from tkinter import ttk, messagebox
 import threading
 import time
 from datetime import datetime
 import os
+import sys
 import json
-from config import load_config_with_recovery, load_all_profiles, CONFIG_DIR, CONTEXT_DIR, backup_config, save_config
+import gettext
+from config import load_config_with_recovery, load_all_profiles, BASE_DIR, CONFIG_DIR, CONTEXT_DIR, backup_config, save_config
 import logging
 from logs_handler import QueueHandler
 from formats import get_formatter, get_parser
@@ -47,8 +50,11 @@ class EventApp(tk.Tk):
             self.config_data = {
                 "selected_profile": "default",
                 "llm_api_base": "http://localhost:8080/v1",
-                "llm_api_key": ""
+                "llm_api_key": "",
+                "language": "ru"
             }
+        self.log_levels = self.config_data.get('log_levels',["debug", "info", "warning", "error"])
+        self._set_language(self.config_data.get("language", "ru"))
 
         # Выбираем первый профиль по умолчанию
         self.profiles = load_all_profiles()
@@ -57,15 +63,13 @@ class EventApp(tk.Tk):
             self.current_profile_key = next(iter(self.profiles))
         self.current_profile = self.profiles.get(self.current_profile_key, {})
 
-        self.log_levels = self.config_data.get('log_levels',["debug", "info", "warning", "error"])
-
         # Параметры DonatePay
         self.donation_sources = []
         self.load_donation_sources()
         self.donation_sources_start()
 
         # Параметры окна
-        self.title(self.config_data.get("title", "Управление событиями"))
+        self.title(self.config_data.get("title", _("Управление событиями")))
         self.geometry(self.config_data.get("geometry", "800x600"))
         self.grid_columnconfigure(0, weight=1)          # Основной столбец растягивается
         self.grid_rowconfigure(5, weight=1)             # log_frame растягивается по вертикали
@@ -86,9 +90,9 @@ class EventApp(tk.Tk):
         self.profile_combo.bind("<<ComboboxSelected>>", self.on_profile_change)
 
         # Кнопки управления профилями
-        reload_btn = ttk.Button(profile_frame, text="Перезагрузить", command=self.reload_profiles)
+        reload_btn = ttk.Button(profile_frame, text=_("Перезагрузить"), command=self.reload_profiles)
         reload_btn.pack(side=tk.LEFT, padx=(10, 10))
-        save_btn = ttk.Button(profile_frame, text="Сохранить профиль", command=self.save_current_profile)
+        save_btn = ttk.Button(profile_frame, text=_("Сохранить профиль"), command=self.save_current_profile)
         save_btn.pack(side=tk.LEFT)
         open_folder_btn = ttk.Button(profile_frame, text="🗁", command=self.open_profiles_folder)
         open_folder_btn.pack(side=tk.LEFT, padx=(10, 0))
@@ -105,10 +109,10 @@ class EventApp(tk.Tk):
         # Настройка TreeView для вывода событий
         columns = ('autostart', 'id', 'name', 'price')
         self.tree = ttk.Treeview(self, columns=columns, show='headings')
-        self.tree.heading('autostart', text="Автозапуск")
-        self.tree.heading('id', text="ID")
-        self.tree.heading('name', text="Название")
-        self.tree.heading('price', text="Цена")
+        self.tree.heading('autostart', text=_("Автозапуск"))
+        self.tree.heading('id', text=_("ID"))
+        self.tree.heading('name', text=_("Название"))
+        self.tree.heading('price', text=_("Цена"))
         self.tree.column('autostart', width=80, anchor="center", stretch=False)
         self.tree.column('id', width=50, anchor="center")
         self.tree.column('name', anchor="w", stretch=True)
@@ -147,29 +151,29 @@ class EventApp(tk.Tk):
         btn_frame.grid(row=4, column=0, pady=10)
 
         icon_play = BootstrapIcon("play-fill", size=18, color="#009e00", style="fill")
-        self.launch_event_btn = ttk.Button(btn_frame, image=icon_play.image, text="Запустить событие", compound="left", command=self.launch_event)
+        self.launch_event_btn = ttk.Button(btn_frame, image=icon_play.image, text=_("Запустить событие"), compound="left", command=self.launch_event)
         self.launch_event_btn.grid(row=0, column=0, padx=5)
         icon_pen = BootstrapIcon("pencil", size=18, color="#0d6efd", style="outline")
-        self.edit_event_btn = ttk.Button(btn_frame, image=icon_pen.image, text="Изменить", compound="left", command=self.edit_event)
+        self.edit_event_btn = ttk.Button(btn_frame, image=icon_pen.image, text=_("Изменить"), compound="left", command=self.edit_event)
         self.edit_event_btn.grid(row=0, column=1, padx=5)
         self.edit_event_btn.config(state='disabled')
         icon_add = BootstrapIcon("database-add", size=18, color="#0d6efd", style="outline")
-        self.add_event_btn = ttk.Button(btn_frame, image=icon_add.image, text="Добавить", compound="left", command=self.add_event)
+        self.add_event_btn = ttk.Button(btn_frame, image=icon_add.image, text=_("Добавить"), compound="left", command=self.add_event)
         self.add_event_btn.grid(row=0, column=2, padx=5)
         icon_trash = BootstrapIcon("trash", size=18, color="#dc3545", style="outline")
-        self.delete_event_btn = ttk.Button(btn_frame, image=icon_trash.image, text="Удалить", compound="left", command=self.delete_event)
+        self.delete_event_btn = ttk.Button(btn_frame, image=icon_trash.image, text=_("Удалить"), compound="left", command=self.delete_event)
         self.delete_event_btn.grid(row=0, column=3, padx=5)
         self.delete_event_btn.config(state='disabled')
 
         if self.config_data.get('enable_pools', False):
             icon_poll = BootstrapIcon("list-task", size=18, color="#fd7e14", style="outline")
-            self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text="Опрос", compound="left", command=self.show_poll_window)
+            self.poll_btn = ttk.Button(btn_frame, image=icon_poll.image, text=_("Опрос"), compound="left", command=self.show_poll_window)
             self.poll_btn.grid(row=0, column=4, padx=5)
         else:
             self.poll_btn = None
 
         icon_context = BootstrapIcon("card-list", size=18, color="#6f42c1", style="outline")
-        self.context_btn = ttk.Button(btn_frame, image=icon_context.image, text="Контекст", compound="left", command=self.show_context_window)
+        self.context_btn = ttk.Button(btn_frame, image=icon_context.image, text=_("Контекст"), compound="left", command=self.show_context_window)
         self.context_btn.grid(row=0, column=5, padx=5)
 
         # Добавляем лог-окно под кнопками
@@ -187,23 +191,23 @@ class EventApp(tk.Tk):
         self.log_text.bind("<Control-s>", lambda e: self.save_log_as())
 
         self.copy_menu = tk.Menu(self, tearoff=0)
-        self.copy_menu.add_command(label="Копировать", command=self.copy_selection)
-        self.copy_menu.add_command(label="Выделить всё", command=self.select_all)
-        self.copy_menu.add_command(label="Очистить", command=self.clear_log)
+        self.copy_menu.add_command(label=_("Копировать"), command=self.copy_selection)
+        self.copy_menu.add_command(label=_("Выделить всё"), command=self.select_all)
+        self.copy_menu.add_command(label=_("Очистить"), command=self.clear_log)
         self.copy_menu.add_separator()
-        self.copy_menu.add_command(label="Сохранить как...", command=self.save_log_as)
+        self.copy_menu.add_command(label=_("Сохранить как..."), command=self.save_log_as)
 
         log_scroll = ttk.Scrollbar(log_frame, orient=tk.VERTICAL, command=self.log_text.yview)
         log_scroll.grid(row=0, column=1, sticky="ns")
 
         self.log_text.configure(yscrollcommand=log_scroll.set)
 
-        self.log("Приложение запущено.")
+        self.log(_("Приложение запущено."))
         self.log_app_version()
 
         self.context = Context()
         self.context.load(self.current_profile_key)
-        self.log(f"Контекст загружен для профиля: {self.current_profile_key}")
+        self.log(_("Контекст загружен для профиля: {}").format(self.current_profile_key))
         self.context_sources = []
         self.load_context_sources()
 
@@ -214,7 +218,7 @@ class EventApp(tk.Tk):
             logger = self.log
         )
         if not self.upstream.url:
-            self.log("Не указан URL для отправки данных в Upstreamer.")
+            self.log(_("Не указан URL для отправки данных в Upstreamer."))
 
         self.prompts_lib = PromptsLib()
         self.openai_client = None
@@ -256,6 +260,16 @@ class EventApp(tk.Tk):
                 pass
         self.log(f"StreamerConsole {version}")
 
+    def _set_language(self, lang_code):
+        """Переключает язык приложения"""
+        try:
+            locale_dir = os.path.join(BASE_DIR, 'locale')
+            translator = gettext.translation('messages', localedir=locale_dir, languages=[lang_code], fallback=True)
+            translator.install()
+            self.log(f"Язык переключён на: {lang_code}")
+        except FileNotFoundError:
+            self.log(f"[WARNING] Файл перевода для языка '{lang_code}' не найден в {locale_dir}. Используется русский/исходный.")
+
     def reload_profiles(self):
         """Перезагружает все профили из папки config/"""
         old_key = self.current_profile_key
@@ -271,17 +285,17 @@ class EventApp(tk.Tk):
             self.profile_combo['values'] = [p['name'] for p in self.profiles.values()]
             self.profile_var.set(self.current_profile['name'])
             self.load_events_from_profile()
-            self.log("Профили перезагружены.")
+            self.log(_("Профили перезагружены."))
         else:
-            self.log("[ERROR] Не удалось перезагрузить профили.")
+            self.log(_("[ERROR] Не удалось перезагрузить профили."))
 
     def open_profiles_folder(self):
         """Открывает папку с профилями в проводнике"""
         try:
             os.startfile(CONFIG_DIR)
         except Exception as e:
-            self.log(f"[ERROR] Не удалось открыть папку профилей: {e}")
-            self.messagebox.showerror("Ошибка", f"Не удалось открыть папку: {e}")
+            self.log(_("[ERROR] Не удалось открыть папку профилей: {}").format(e))
+            self.messagebox.showerror(_("Ошибка"), _("Не удалось открыть папку: {}").format(e))
 
     def on_profile_change(self, event=None):
         self.context.save(self.current_profile_key)
@@ -290,11 +304,11 @@ class EventApp(tk.Tk):
             if profile.get('name') == selected_display_name:
                 self.current_profile_key = key
                 self.current_profile = profile
-                self.log(f"Выбран профиль: {profile['name']}")
+                self.log(_("Выбран профиль: {}").format(profile.get('name')))
                 self.load_events_from_profile()
                 break
         self.context.load(self.current_profile_key)
-        self.log(f"Контекст загружен для профиля: {self.current_profile_key}")
+        self.log(_("Контекст загружен для профиля: {}").format(self.current_profile_key))
         protocol = self.current_profile.get('protocol', 'pipe')
         self.sender = get_sender(protocol)(
             options = self.current_profile,
@@ -314,7 +328,7 @@ class EventApp(tk.Tk):
             save_config(config_path, self.config_data)
             backup_config(config_path)
         except Exception as e:
-            self.log(f"[ERROR] Не удалось сохранить конфиг: {e}")
+            self.log(_("[ERROR] Не удалось сохранить конфиг: {}").format(e))
 
     def load_events_from_profile(self):
         """Перезагружает таблицу событий из текущего профиля"""
@@ -331,7 +345,9 @@ class EventApp(tk.Tk):
             self.autostart_states[item_id] = event["id"] in autostart_values
 
         self.update_tree_display()
-        self.log(f"Загружено {len(self.current_profile.get('events',[]))} событий из профиля '{self.current_profile.get('name')}'")
+        count = len(self.current_profile.get('events', []))
+        profile_name = self.current_profile.get('name')
+        self.log(_("Загружено {} событий из профиля '{}'").format(count, profile_name))
 
     def toggle_autostart(self, event):
         """Переключает состояние чекбокса при клике в столбце 'Автозапуск'"""
@@ -407,7 +423,7 @@ class EventApp(tk.Tk):
             return
 
         file_path = filedialog.asksaveasfilename(
-            title="Сохранить лог как...",
+            title=_("Сохранить лог как..."),
             defaultextension=".log",
             filetypes=[
                 ("Log files", "*.log"),
@@ -483,7 +499,7 @@ class EventApp(tk.Tk):
         event_id = self.tree.item(selected_item[0])['values'][1]
         event_data = self.get_event_row(event_id, {})
         if not event_data:
-            self.log(f"[ERROR] Не найдены данные события с ID: {event_id}")
+            self.log(_("[ERROR] Не найдены данные события с ID: {}").format(event_id))
             return
 
         def on_save(edited_id, new_data):
@@ -491,7 +507,7 @@ class EventApp(tk.Tk):
                 if ev.get('id') == edited_id:
                     self.current_profile['events'][i] = new_data
                     break
-            self.log(f"✅ Событие {edited_id} обновлено.")
+            self.log(_("✅ Событие {} обновлено.").format(edited_id))
             self.load_events_from_profile()
 
         EventEditorDialog(self, event_id, event_data, on_save, self.config_data.get('edit_dialog_format', 'json'))
@@ -500,7 +516,7 @@ class EventApp(tk.Tk):
         """Открывает диалог для создания нового события"""
         new_event_template = {
             "id": f"new_event_{int(time.time())}",  # Уникальный ID на основе времени
-            "name": "Новое событие",
+            "name": _("Новое событие"),
             "price": 0
         }
 
@@ -508,12 +524,14 @@ class EventApp(tk.Tk):
             # Проверим, нет ли уже события с таким ID
             for ev in self.current_profile['events']:
                 if ev.get('id') == event_id:
-                    self.log(f"[ERROR] Событие с ID {event_id} уже существует.")
-                    return f"[ERROR] Событие с ID {event_id} уже существует."
+                    msg = _("[ERROR] Событие с ID {} уже существует.").format(event_id)
+                    self.log(msg)
+                    return msg
             # Добавим новое событие
             self.current_profile['events'].append(new_data)
-            self.log(f"✅ Событие {event_id} добавлено.")
+            self.log(_("✅ Событие {} добавлено.").format(event_id))
             self.load_events_from_profile()  # Обновим отображение
+            return None
 
         EventEditorDialog(
             parent=self,
@@ -531,13 +549,13 @@ class EventApp(tk.Tk):
 
         item_values = self.tree.item(selected_item[0])['values']
         if not item_values or len(item_values) < 2:
-            self.log("[ERROR] Не удалось получить ID удаляемого события.")
+            self.log(_("[ERROR] Не удалось получить ID удаляемого события."))
             return
 
         event_id = item_values[1]
         event_name = item_values[2]
 
-        if not messagebox.askyesno("Подтверждение", f"Вы действительно хотите удалить событие:\n\"{event_name}\" (ID: {event_id})?"):
+        if not messagebox.askyesno(_("Подтверждение"), _("Вы действительно хотите удалить событие:\n\"{}\" (ID: {})?").format(event_name, event_id)):
             return
 
         # Удаляем из дерева
@@ -554,13 +572,13 @@ class EventApp(tk.Tk):
             autostart.remove(event_id)
             self.current_profile['autostart_values'] = autostart
 
-        self.log(f"🗑️ Событие удалено: {event_name} (ID: {event_id})")
+        self.log(_("🗑️ Событие удалено: {} (ID: {})").format(event_name, event_id))
         self.update_button_states()
 
     def show_poll_window(self):
         """Показывает окно опроса"""
         if not self.poll:
-            self.log("[Опрос] Нет активного опроса")
+            self.log(_("[Опрос] Нет активного опроса"))
             return
 
         # Если окно уже открыто — фокус на него
@@ -589,7 +607,7 @@ class EventApp(tk.Tk):
         """Обработка завершения опроса"""
         data = self.poll.get_finish_data()
         self._finalize_send('poll_finish', data)
-        self.log(f"[Опрос] Опрос завершен, {data}")
+        self.log(_("[Опрос] Опрос завершен, {}").format(data))
         self._run_triggers('on_poll_finish', poll_data=data)
 
     def update_button_states(self, event=None):
@@ -635,7 +653,7 @@ class EventApp(tk.Tk):
             return
 
         event_id = self.tree.item(selected_item[0])['values'][1]
-        self.log(f'Отправляем запрос для события {event_id}')
+        self.log(_('Отправляем запрос для события {}').format(event_id))
         # Запускаем отправку в фоновом потоке
         send_thread = threading.Thread(target=self.send_event, args=(event_id,))
         send_thread.daemon = True
@@ -662,18 +680,19 @@ class EventApp(tk.Tk):
             if parameters and not dont_ask:
                 def on_submit(values):
                     if values is None:
-                        self.log(f"Вызов события {event_id} отменён.")
+                        self.log(_("Вызов события {} отменён.").format(event_id))
                         return
                     event_data.update(values)
                     self._finalize_send(event_id, event_data)
                 self.after(0, lambda: ParametersDialog(self, event_id=event_id, parameters=parameters,
-                                                           on_submit=on_submit, data=event_data, context=self.context.get_all()))
+                                                           on_submit=on_submit, data=event_data,
+                                                           context=self.context.get_all()))
             else:
                 self._finalize_send(event_id, event_data)
 
         except Exception as e:
             import traceback
-            self.log(f"[ERROR] Ошибка подготовки события: {e}\nTraceback: {traceback.format_exc()}")
+            self.log(_("[ERROR] Ошибка подготовки события: {}\nTraceback: {}").format(e, traceback.format_exc()))
 
     def _finalize_send(self, event_id, event_data):
         """Финальный этап отправки: форматирование и отправка"""
@@ -683,13 +702,13 @@ class EventApp(tk.Tk):
             if action == 'new_poll':
                 if self.poll:
                     self.poll.on_new_poll(console_event)
-                    self.log(f"Обновлен опрос")
+                    self.log(_("Обновлен опрос"))
                 else:
                     if poll_class := get_pool_class(console_event.get('type')):
                         self.poll = poll_class(console_event, self.log)
-                        self.log(f"Новый опрос запущен: {console_event.get('type')}")
+                        self.log(_("Новый опрос запущен: {}").format(console_event.get('type')))
                     else:
-                        self.log(f"[ERROR] Не удалось запустить опрос: {console_event.get('type')}")
+                        self.log(_("[ERROR] Не удалось запустить опрос: {}").format(console_event.get('type')))
                 self.update_button_states()
                 self.show_poll_window()
                 return
@@ -698,38 +717,38 @@ class EventApp(tk.Tk):
             message = formatter(event_id, event_data, self.current_profile)
             self.send_message(message)
         except Exception as e:
-            self.log(f"[ERROR] Ошибка форматирования сообщения: {e}")
+            self.log(_("[ERROR] Ошибка форматирования сообщения: {}").format(e))
 
     def do_before_format(self, options, event_id, event_data):
         """Выполняет действия перед форматированием сообщения. Меняет event_data согласно options."""
         preprocessor_class = get_preprocessors(options.get('preprocessor'))
         if not preprocessor_class:
-            self.log(f"[ERROR] Не удалось найти предобработчик: {options.get('preprocessor')}")
+            self.log(_("[ERROR] Не удалось найти предобработчик: {}").format(options.get('preprocessor')))
             return
         preprocessor = preprocessor_class(options, self.log)
         preprocessor.process(event_data, event_id, self.context)
 
     def send_message(self, message):
         if not self.sender.send(message):
-            self.messagebox.showerror("Ошибка", "Не удалось отправить сообщение. Подробности в логе.")
+            self.messagebox.showerror(_("Ошибка"), _("Не удалось отправить сообщение. Подробности в логе."))
 
     def donation_sources_start(self):
         for source in self.donation_sources:
             try:
                 source.start()
             except Exception as e:
-                self.log(f"[ERROR] Ошибка запуска источника донатов: {e}")
+                self.log(_("[ERROR] Ошибка запуска источника донатов: {}").format(e))
 
     def donation_sources_stop(self):
         for source in self.donation_sources:
             try:
                 source.stop()
             except Exception as e:
-                self.log(f"[ERROR] Ошибка остановки источника донатов: {e}")
+                self.log(_("[ERROR] Ошибка остановки источника донатов: {}").format(e))
 
     def check_donations(self):
         if not self.donation_sources:
-            self.log("Нет активных источников донатов. Режим ручного запуска.")
+            self.log(_("Нет активных источников донатов. Режим ручного запуска."))
             return
         delay = self.config_data.get("donation_check_delay", 30)
         while True:
@@ -737,7 +756,7 @@ class EventApp(tk.Tk):
                 try:
                     donations = source.get_new_donations()
                     for donation in donations:
-                        self.log(f"Получен донат: {donation}")
+                        self.log(_("Получен донат: {}").format(donation))
                         amount = donation['sum']
                         matched = False
                         for item_id in self.autostart_states:
@@ -752,7 +771,7 @@ class EventApp(tk.Tk):
                             except ValueError:
                                 continue
                             if abs(amount - price) < 1e-2:  # Сравнение с плавающей точкой
-                                self.log(f"🎯 Автозапуск события: {name} за {amount} руб.")
+                                self.log(_("🎯 Автозапуск события: {} за {} руб.").format(name, amount))
                                 send_thread = threading.Thread(target=self.send_event, args=(event_id,donation))
                                 send_thread.daemon = True
                                 send_thread.start()
@@ -761,8 +780,15 @@ class EventApp(tk.Tk):
                                 break
                         if matched:
                             break  # Один донат — одно событие
+                        if matches:=re.findall(r"#(\w{8})", donation['message']):
+                            for match in matches:
+                                self.log(_("обнаружен код корзины: {}").format(match[1]))
+                                # if self.process_basket_code(match[1]): todo: process_basket_code
+                                #     matched = True
+                                #     break
+                                ...
                 except Exception as e:
-                    self.log(f"[ERROR] Ошибка обработки источника: {e}")
+                    self.log(_("[ERROR] Ошибка обработки источника: {}").format(e))
                 time.sleep(delay)
 
     def load_donation_sources(self):
@@ -778,7 +804,7 @@ class EventApp(tk.Tk):
             cls = get_donate_sources(src_type)
             instance = cls(src, logger=self.log)
             self.donation_sources.append(instance)
-            self.log(f"✅ Подключён источник донатов: {src_type}")
+            self.log(_("✅ Подключён источник донатов: {}").format(src_type))
 
     def save_current_profile(self):
         """Сохраняет текущий профиль в файл config/<ключ>.json и отправляет на сервер апстрима, если указан"""
@@ -817,16 +843,16 @@ class EventApp(tk.Tk):
         try:
             backup_config(filepath)
             save_config(filepath, self.current_profile, profile_format)
-            self.log(f"✅ Профиль '{self.current_profile['name']}' сохранён в {filename}")
+            self.log(_("✅ Профиль '{}' сохранён в {}").format(self.current_profile['name'], filename))
             self.load_events_from_profile()
             if self.upstream.send_profile and self.upstream.send({
                 "profile_key": profile_key,
                 "profile": self.current_profile,
             }):
-                self.log(f"✅ Профиль '{self.current_profile['name']}' отправлен на сервер апстрима")
+                self.log(_("✅ Профиль '{}' отправлен на сервер апстрима").format(self.current_profile['name']))
         except Exception as e:
-            self.log(f"[ERROR] Не удалось сохранить профиль: {e}")
-            messagebox.showerror("Ошибка", f"Не удалось сохранить: {e}")
+            self.log(_("[ERROR] Не удалось сохранить профиль: {}").format(e))
+            messagebox.showerror("Ошибка", _("Не удалось сохранить: {}").format(e))
 
         self._run_triggers('on_profile_save', profile_key=self.current_profile_key)
 
@@ -847,19 +873,19 @@ class EventApp(tk.Tk):
     def on_game_message(self, message):
         """Обрабатывает входящее сообщение от игры"""
         if not message:
-            self.log(f"[ИГРА] Получено пустое сообщение")
+            self.log(_("[ИГРА] Получено пустое сообщение"))
             return
         parser_format = self.current_profile.get('format_receive', 'plain')
         try:
             data = get_parser(parser_format)(message)
             if not data:
-                self.log(f"[ИГРА] Сообщение игры не соответствует формату: {message}")
+                self.log(_("[ИГРА] Сообщение игры не соответствует формату: {}").format(message))
                 return
             action = data.get('action')
             if 'action' in data:
                 self._run_triggers('on_game_action', action=data['action'], raw=message, parsed=data)
             if action == 'generate_reinforcement_message':
-                self.log(f"[ИГРА] Запрос на генерацию сообщения для доната")
+                self.log(_("[ИГРА] Запрос на генерацию сообщения для доната"))
                 # mission_name = data.get('mission_name')
                 # description = f"{data.get('brief','')}"
                 # if units := data.get('units'):
@@ -883,22 +909,22 @@ class EventApp(tk.Tk):
                 if self.poll:
                     self.poll.on_game_message(data)
                 else:
-                    self.log(f"[ИГРА] Получено сообщение опроса, но опрос не запущен")
+                    self.log(_("[ИГРА] Получено сообщение опроса, но опрос не запущен"))
             elif action == 'new_poll':
                 if self.poll:
                     self.poll.on_new_poll(data)
-                    self.log(f"[ИГРА] Новый опрос запущен")
+                    self.log(_("[ИГРА] Новый опрос запущен"))
                 else:
                     self.poll = get_pool_class(data.get('type'))(data, self.log)
-                    self.log(f"[ИГРА] Новый опрос запущен: {data.get('type')}")
+                    self.log(_("[ИГРА] Новый опрос запущен: {}").format(data.get('type')))
                 self.update_button_states()
                 self.show_poll_window()
             else:
-                self.log(f"[ИГРА] {message}")
+                self.log(_("[ИГРА] {}").format(message))
         except ValueError as e:
-            self.log(f"[ИГРА] Некорректный формат: {e}\n{message}")
+            self.log(_("[ИГРА] Некорректный формат: {}\n{}").format(e, message))
         except Exception as e:
-            self.log(f"[ИГРА] Ошибка обработки сообщения игры: {e}\n{message}")
+            self.log(_("[ИГРА] Ошибка обработки сообщения игры: {}\n{}").format(e, message))
 
     def send_upstream(self, data):
         template = load_template(template_name=self.current_profile.get('upstream_template', 'default.j2'),
@@ -913,7 +939,7 @@ class EventApp(tk.Tk):
     def on_context_message(self, source, text):
         """Обрабатывает данные из источников контекста"""
         self.context.add(source.getId(), text)
-        self.log(f"[Контекст] {source.getId()}: {text}", 'debug')
+        self.log(_("[Контекст] {}: {}").format(source.getId(), text), 'debug')
         self._run_triggers('on_context_update', source=source, text=text)
 
     def load_context_sources(self):
@@ -921,17 +947,17 @@ class EventApp(tk.Tk):
             if src.get("enabled", False):
                 src_type = src.get("type")
                 if not src_type:
-                    self.log(f"❌ Не указан тип источника контекста: {src}")
+                    self.log(_("❌ Не указан тип источника контекста: {}").format(src))
                     continue
                 cls = get_context_sources(src_type)
                 if not cls:
-                    self.log(f"❌ Не удалось загрузить источник контекста: {src_type}")
+                    self.log(_("❌ Не удалось загрузить источник контекста: {}").format(src_type))
                     continue
                 instance = cls(src, logger=self.log)
                 if instance.init():
                     self.context_sources.append(instance)
                 else:
-                    self.log(f"❌ Инициализация провалена: {src_type}")
+                    self.log(_("❌ Инициализация провалена: {}").format(src_type))
 
         self.context_ui = ContextSourcesUI(
             parent=self,
@@ -946,20 +972,20 @@ class EventApp(tk.Tk):
             source.set_config(config)
             if not source.is_ready():
                 if not source.init():
-                    self.log(f"❌ Инициализация {source.getId()} не удалась.")
+                    self.log(_("❌ Инициализация {} не удалась.").format(source.getId()))
                     return
             if not getattr(source, 'running', False):
                 source.start(callback=self.on_context_message)
-                self.log(f"✅ Запущен источник: {source.getId()}")
+                self.log(_("✅ Запущен источник: {}").format(source.getId()))
         except Exception as e:
-            self.log(f"[ERROR] Не удалось запустить {source.getId()}: {e}")
+            self.log(_("[ERROR] Не удалось запустить {}: {}").format(source.getId(), e))
 
     def _stop_context_source(self, source):
         try:
             source.stop()
-            self.log(f"🛑 Остановлен источник: {source.getId()}")
+            self.log(_("🛑 Остановлен источник: {}").format(source.getId()))
         except Exception as e:
-            self.log(f"[ERROR] Ошибка при остановке {source.getId()}: {e}")
+            self.log(_("[ERROR] Ошибка при остановке {}: {}").format(source.getId(), e))
 
     def _run_triggers(self, trigger_type, **kwargs):
         """Запускает триггеры заданного типа из текущего профиля"""
@@ -983,7 +1009,7 @@ class EventApp(tk.Tk):
                 trigger_obj.execute_action(action, kwargs)
             except Exception as e:
                 import traceback
-                self.log(f"[ERROR] Ошибка при выполнении триггера {trigger.get('name', '')}: {e}\nTraceback: {traceback.format_exc()}")
+                self.log(_("[ERROR] Ошибка при выполнении триггера {}: {e}\nTraceback: {}").format(trigger.get('name', ''), traceback.format_exc()))
 
     def get_openai_client(self, connection_name=None):
         if connection_name is None:
@@ -1001,11 +1027,11 @@ class EventApp(tk.Tk):
             try:
                 source.stop()
             except Exception as e:
-                self.log(f"[ERROR] Ошибка при остановке источника контекста: {e}")
+                self.log(_("[ERROR] Ошибка при остановке источника контекста: {}").format(e))
         self.donation_sources_stop()
         self.receiver.stop()
         self.context.save(self.current_profile_key)
-        self.log("Приложение закрывается...")
+        self.log(_("Приложение закрывается..."))
         time.sleep(0.5)
         self.destroy()
 

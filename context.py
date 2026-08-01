@@ -82,7 +82,7 @@ class Context:
             else:
                 self._data.clear()
         except Exception as e:
-            self.log(f"[Context] Ошибка загрузки контекста: {e}", "error")
+            self.log(_("[Context] Ошибка загрузки контекста: {}").format(e), "error")
             self._data.clear()
 
     def save(self, profile_key):
@@ -92,7 +92,7 @@ class Context:
             with open(path, 'w', encoding='utf-8') as f:
                 json.dump(self._data, f, ensure_ascii=False, indent=4)
         except Exception as e:
-            self.log(f"[Context] Ошибка сохранения контекста: {e}", "error")
+            self.log(_("[Context] Ошибка сохранения контекста: {}").format(e), "error")
 
     def __iter__(self):
         return iter(self._data)

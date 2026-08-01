@@ -51,7 +51,7 @@ class DonatePaySource(DonationSource):
             return formatted
 
         except Exception as e:
-            self.log(f"Ошибка при получении донатов: {self.clean_log(e)}")
+            self.log(_("Ошибка при получении донатов: {}").format(self.clean_log(e)))
             return []
 
     def clean_log(self, error_msg):

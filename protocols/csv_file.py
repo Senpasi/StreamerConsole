@@ -27,17 +27,17 @@ class CSVFileSender(BaseSender):
                         # writer = csv.writer(f)
                         # writer.writerow(row)
                         f.write(message + '\n')
-                    self.log(f"Сообщение записано в CSV: {message[:100]}...")
+                    self.log(_("Сообщение записано в CSV: {}...").format(message[:100]))
                     return True
                 except (PermissionError, OSError) as e:
-                    self.log(f"[Попытка {attempt + 1}/{self.max_retries}] Ошибка записи в {self.filename}: {e}")
+                    self.log(_("[Попытка {}/{}] Ошибка записи в {}: {}").format(attempt + 1, self.max_retries, self.filename, e))
                     time.sleep(self.retry_delay)
                 except Exception as e:
-                    self.log(f"Неожиданная ошибка при записи в CSV: {e}")
+                    self.log(_("Неожиданная ошибка при записи в CSV: {}").format(e))
                     break
             return False
         except Exception as e:
-            self.log(f"Ошибка подготовки сообщения для CSV: {e}")
+            self.log(_("Ошибка подготовки сообщения для CSV: {}").format(e))
             return False
 
 
@@ -61,7 +61,7 @@ class CSVFileReceiver(BaseReceiver):
         self.running = True
         self.thread = threading.Thread(target=self._poll, daemon=True)
         self.thread.start()
-        self.log(f"Начинаем опрос файла: {self.filename}")
+        self.log(_("Начинаем опрос файла: {}").format(self.filename))
 
     def _poll(self):
         """Периодически проверяет файл на новые строки."""
@@ -70,7 +70,7 @@ class CSVFileReceiver(BaseReceiver):
                 self._read_new_lines()
                 time.sleep(self.poll_interval)
             except Exception as e:
-                self.log(f"Ошибка в цикле опроса CSV: {e}")
+                self.log(_("Ошибка в цикле опроса CSV: {}").format(e))
                 time.sleep(self.poll_interval)
 
     def _read_new_lines(self):
@@ -79,9 +79,9 @@ class CSVFileReceiver(BaseReceiver):
             # Создадим пустой файл, чтобы игра могла к нему подключиться
             try:
                 open(self.filename, 'w', newline='', encoding='utf-8').close()
-                self.log(f"Создан пустой файл: {self.filename}")
+                self.log(_("Создан пустой файл: {}").format(self.filename))
             except Exception as e:
-                self.log(f"Не удалось создать файл: {e}")
+                self.log(_("Не удалось создать файл: {}").format(e))
             return
 
         current_size = 0
@@ -92,7 +92,7 @@ class CSVFileReceiver(BaseReceiver):
             except (OSError, PermissionError) as e:
                 time.sleep(self.retry_delay)
         else:
-            self.log(f"Не удалось получить размер файла: {self.filename}")
+            self.log(_("Не удалось получить размер файла: {}").format(self.filename))
             return
 
         # Если файл не вырос — новых данных нет
@@ -118,14 +118,14 @@ class CSVFileReceiver(BaseReceiver):
                 self.offset = current_size
                 break
             except (PermissionError, OSError) as e:
-                self.log(f"[Чтение] Попытка {attempt + 1}: файл занят — {e}")
+                self.log(_("[Чтение] Попытка {}: файл занят — {}").format(attempt + 1, e))
                 time.sleep(self.retry_delay)
             except Exception as e:
-                self.log(f"[Чтение] Ошибка парсинга CSV: {e}")
+                self.log(_("[Чтение] Ошибка парсинга CSV: {}").format(e))
                 self.offset = current_size  # Пропускаем повреждённые данные
                 break
         else:
-            self.log("Не удалось прочитать новые данные из CSV.")
+            self.log(_("Не удалось прочитать новые данные из CSV."))
             return
 
         # Отправляем каждое сообщение
@@ -137,4 +137,4 @@ class CSVFileReceiver(BaseReceiver):
         self.running = False
         if self.thread:
             self.thread.join(timeout=3)
-        self.log("Опрос CSV-файла остановлен.")
+        self.log(_("Опрос CSV-файла остановлен."))

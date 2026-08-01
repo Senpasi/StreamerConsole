@@ -53,7 +53,7 @@ class BasePool:
 
         # Создаем новое окно
         self.poll_window = tk.Toplevel(parent)
-        self.poll_window.title("Активный опрос")
+        self.poll_window.title(_("Активный опрос"))
         self.poll_window.geometry("800x600")
         self.poll_window.transient(parent)
         self.poll_window.resizable(True, True)
@@ -91,10 +91,10 @@ class BasePool:
         # Кнопка закрытия
         buttons_frame = ttk.Frame(self.poll_window)
         buttons_frame.pack(fill="x", padx=10, pady=10)
-        self.finish_btn = ttk.Button(buttons_frame, text="Закончить голосование", command=self.on_finish)
+        self.finish_btn = ttk.Button(buttons_frame, text=_("Закончить голосование"), command=self.on_finish)
         self.finish_btn.pack(side="left", padx=10, pady=10)
         self.finish_btn.config(state='disabled' if self._is_finished else 'normal')
-        close_btn = ttk.Button(buttons_frame, text="Закрыть", command=self.on_close)
+        close_btn = ttk.Button(buttons_frame, text=_("Закрыть"), command=self.on_close)
         close_btn.pack(side="right", padx=10, pady=10)
 
         self.poll_window.protocol("WM_DELETE_WINDOW", self.on_close)
