@@ -491,6 +491,50 @@ class EventApp(tk.Tk):
         entry_edit.bind("<Return>", lambda _: save_edit())
         entry_edit.bind("<FocusOut>", lambda _: save_edit())
 
+    def _to_float_price(self, value):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    def _find_events_with_same_price(self, price, exclude_event_id=None):
+        target = self._to_float_price(price if price is not None else 0)
+        if target is None:
+            return []
+
+        matches = []
+        for event in self.current_profile.get('events', []):
+            if exclude_event_id is not None and event.get('id') == exclude_event_id:
+                continue
+
+            event_price = self._to_float_price(event.get('price', 0))
+            if event_price is not None and abs(event_price - target) < 1e-2:
+                matches.append(event)
+
+        return matches
+
+    def _log_same_price_warning(self, price, exclude_event_id=None):
+        matches = self._find_events_with_same_price(price, exclude_event_id=exclude_event_id)
+        if not matches:
+            return
+
+        target_display = price if price is not None else 0
+        listed_events = '\n'.join(
+            "- {} ({})".format(
+                event.get('name', event.get('id', '?')),
+                event.get('id', '?')
+            )
+            for event in matches
+        )
+
+        self.log(
+            _("⚠️ Найдены события с такой же ценой ({}):\n{}").format(
+                target_display,
+                listed_events
+            ),
+            "warning"
+        )
+
     def edit_event(self):
         selected_item = self.tree.selection()
         if not selected_item:
@@ -503,6 +547,8 @@ class EventApp(tk.Tk):
             return
 
         def on_save(edited_id, new_data):
+            self._log_same_price_warning(new_data.get('price'), exclude_event_id=edited_id)
+
             for i, ev in enumerate(self.current_profile['events']):
                 if ev.get('id') == edited_id:
                     self.current_profile['events'][i] = new_data
@@ -527,7 +573,7 @@ class EventApp(tk.Tk):
                     msg = _("[ERROR] Событие с ID {} уже существует.").format(event_id)
                     self.log(msg)
                     return msg
-            # Добавим новое событие
+            self._log_same_price_warning(new_data.get('price'), exclude_event_id=event_id)
             self.current_profile['events'].append(new_data)
             self.log(_("✅ Событие {} добавлено.").format(event_id))
             self.load_events_from_profile()  # Обновим отображение
