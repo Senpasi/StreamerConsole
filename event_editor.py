@@ -32,6 +32,9 @@ class EventEditorDialog:
 
         # Текстовое поле с подсветкой JSON
         self.code_view = CodeView(self.window, lexer=YamlLexer if self.format == 'yaml' else JsonLexer, color_scheme="dracula", font="Consolas 11", default_context_menu=True, undo=True)
+        self.code_view.tk.call("catch", "tcl_wordBreakAfter", "", 0)
+        self.code_view.tk.call("set", "tcl_wordchars", r"[a-zA-Zа-яА-ЯёЁ0-9_-]")
+        self.code_view.tk.call("set", "tcl_nonwordchars", r"[^a-zA-Zа-яА-ЯёЁ0-9_-]")
         self.code_view.pack(fill="both", expand=True, padx=10, pady=(10, 0))
 
         btn_frame = ttk.Frame(self.window)
@@ -64,10 +67,16 @@ class EventEditorDialog:
                 messagebox.showwarning(_("Ошибка"), _("Отсутствует обязательное поле 'price'."))
                 return
             parsed['modified'] = True
-            if not self.on_save(self.event_id, parsed):
-                self.window.destroy()
-        except json.JSONDecodeError as e:
-            messagebox.showerror(_("Ошибка JSON"), _("Некорректный JSON:\n{}").format(e))
+            result = self.on_save(self.event_id, parsed)
+            if isinstance(result, str):
+                messagebox.showerror(_("Ошибка"), result)
+                return
+            self.window.destroy()
+        except (json.JSONDecodeError, yaml.YAMLError) as e:
+            messagebox.showerror(
+                _("Ошибка формата"),
+                _("Некорректный {}:\n{}").format(self.format.upper(), e)
+            )
 
     def _on_cancel(self):
         self.window.destroy()
