@@ -535,6 +535,41 @@ class EventApp(tk.Tk):
             "warning"
         )
 
+    def _duplicate_event_id_error(self, candidate_id, exclude_event_id=None):
+        if candidate_id is None:
+            return _("Не указан ID события.")
+
+        candidate = str(candidate_id).strip()
+        if not candidate:
+            return _("ID события не может быть пустым.")
+
+        for event in self.current_profile.get('events', []):
+            event_id = event.get('id')
+            if event_id is None:
+                continue
+
+            if exclude_event_id is not None and str(event_id) == str(exclude_event_id):
+                continue
+
+            if str(event_id) == candidate:
+                event_name = event.get('name') or candidate
+                return _("Событие с ID \"{}\" уже существует (название: {}).").format(candidate, event_name)
+
+        return None
+
+    def _replace_event_id_in_autostart(self, from_id, to_id):
+        if str(from_id) == str(to_id):
+            return
+
+        autostart = self.current_profile.get('autostart_values')
+        if not isinstance(autostart, list):
+            autostart = []
+
+        self.current_profile['autostart_values'] = [
+            to_id if str(value) == str(from_id) else value
+            for value in autostart
+        ]
+
     def edit_event(self):
         selected_item = self.tree.selection()
         if not selected_item:
@@ -547,14 +582,35 @@ class EventApp(tk.Tk):
             return
 
         def on_save(edited_id, new_data):
+            candidate_id = str(new_data.get('id', '')).strip()
+            if isinstance(candidate_id, str):
+                candidate_id = candidate_id.strip()
+                new_data['id'] = candidate_id
+
+            error = self._duplicate_event_id_error(candidate_id, exclude_event_id=edited_id)
+            if error:
+                self.log(error)
+                return error
+
             self._log_same_price_warning(new_data.get('price'), exclude_event_id=edited_id)
 
+            replaced = False
             for i, ev in enumerate(self.current_profile['events']):
-                if ev.get('id') == edited_id:
+                if str(ev.get('id')) == str(edited_id):
                     self.current_profile['events'][i] = new_data
+                    replaced = True
                     break
-            self.log(_("✅ Событие {} обновлено.").format(edited_id))
+
+            if not replaced:
+                error = _("Событие с ID {} не найдено в текущем профиле.").format(edited_id)
+                self.log(error)
+                return error
+
+            self._replace_event_id_in_autostart(edited_id, candidate_id)
+
+            self.log(_("✅ Событие {} обновлено.").format(new_data.get('id')))
             self.load_events_from_profile()
+            return None
 
         EventEditorDialog(self, event_id, event_data, on_save, self.config_data.get('edit_dialog_format', 'json'))
 
@@ -567,15 +623,22 @@ class EventApp(tk.Tk):
         }
 
         def on_save(event_id, new_data):
-            # Проверим, нет ли уже события с таким ID
-            for ev in self.current_profile['events']:
-                if ev.get('id') == event_id:
-                    msg = _("[ERROR] Событие с ID {} уже существует.").format(event_id)
-                    self.log(msg)
-                    return msg
+            candidate_id = str(new_data.get('id', '')).strip()
+            if not candidate_id:
+                error = _("ID события не может быть пустым.")
+                self.log(error)
+                return error
+
+            new_data['id'] = candidate_id
+
+            error = self._duplicate_event_id_error(candidate_id)
+            if error:
+                self.log(error)
+                return error
+
             self._log_same_price_warning(new_data.get('price'), exclude_event_id=event_id)
             self.current_profile['events'].append(new_data)
-            self.log(_("✅ Событие {} добавлено.").format(event_id))
+            self.log(_("✅ Событие {} добавлено.").format(new_data.get('id')))
             self.load_events_from_profile()  # Обновим отображение
             return None
 
