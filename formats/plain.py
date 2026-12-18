@@ -26,6 +26,8 @@ def format_message(event_id, additional_data=None, options=None):
     # Шаблон по умолчанию
     default_format = "{event_id}"
     template = options.get("string_format", default_format)
+    if event_template := additional_data.get('string_format'):
+        template = event_template
 
     # Подготавливаем контекст для подстановки
     context = {
